@@ -1,0 +1,601 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowLeft,
+  Check,
+  Copy,
+  Truck,
+  Building2,
+  Home as HomeIcon,
+  Upload,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+} from 'lucide-react';
+import { useCart } from '@/context/CartContext';
+import { formatARS } from '@/lib/format';
+import type { ShippingQuoteOption, ShippingType, StoreSettings } from '@/types';
+
+export function CheckoutClient({ settings }: { settings: StoreSettings }) {
+  const { items, subtotal, totalWeightGr, clearCart } = useCart();
+
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Paso 1: Datos del comprador y envío
+  const [form, setForm] = useState({
+    customer_name: '',
+    customer_dni: '',
+    customer_phone: '',
+    customer_email: '',
+    address_street: '',
+    address_number: '',
+    address_floor_apt: '',
+    city: '',
+    province: '',
+    postal_code: '',
+  });
+
+  const [quotes, setQuotes] = useState<ShippingQuoteOption[]>([]);
+  const [loadingQuote, setLoadingQuote] = useState(false);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [selectedShipping, setSelectedShipping] = useState<ShippingType | null>(null);
+
+  // Paso 2: Comprobante y envío de orden
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // Paso 3: Orden creada
+  const [createdOrder, setCreatedOrder] = useState<{
+    order_number: number;
+    total_amount: number;
+    shipping_type: ShippingType;
+  } | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2500);
+  };
+
+  // Cotizar automáticamente apenas el CP tiene 4 dígitos
+  useEffect(() => {
+    const cp = form.postal_code.trim();
+    if (!/^\d{4}$/.test(cp) || items.length === 0) {
+      setQuotes([]);
+      setSelectedShipping(null);
+      return;
+    }
+
+    let cancelled = false;
+    const fetchQuote = async () => {
+      setLoadingQuote(true);
+      setQuoteError(null);
+      try {
+        const res = await fetch('/api/shipping/quote', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            postalCodeDestino: cp,
+            totalCartValue: subtotal,
+            totalWeightGr,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Error al cotizar');
+        if (!cancelled) {
+          setQuotes(data.quotes || []);
+          setSelectedShipping(data.quotes?.[0]?.type || null);
+        }
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setQuoteError(err instanceof Error ? err.message : 'No se pudo cotizar');
+        }
+      } finally {
+        if (!cancelled) setLoadingQuote(false);
+      }
+    };
+
+    fetchQuote();
+    return () => {
+      cancelled = true;
+    };
+  }, [form.postal_code, subtotal, totalWeightGr, items.length]);
+
+  const selectedQuoteObj = quotes.find((q) => q.type === selectedShipping);
+  const shippingCost = selectedQuoteObj ? selectedQuoteObj.price : 0;
+  const totalAmount = subtotal + shippingCost;
+
+  const copyText = async (text: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(label);
+    } catch {
+      showToast('No se pudo copiar');
+    }
+  };
+
+  const handleStep1Submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedShipping) {
+      setQuoteError('Ingresá un código postal válido de 4 dígitos y elegí un envío.');
+      return;
+    }
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleConfirmPayment = async () => {
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      let receiptUrl: string | null = null;
+
+      if (receiptFile) {
+        const fd = new FormData();
+        fd.append('file', receiptFile);
+        const upRes = await fetch('/api/upload', { method: 'POST', body: fd });
+        const upData = await upRes.json();
+        if (!upRes.ok) throw new Error(upData.error || 'Error subiendo comprobante');
+        receiptUrl = upData.url;
+      }
+
+      const orderRes = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...form,
+          shipping_type: selectedShipping,
+          shipping_cost: shippingCost,
+          subtotal,
+          total_amount: totalAmount,
+          items,
+          receipt_url: receiptUrl,
+        }),
+      });
+
+      const orderData = await orderRes.json();
+      if (!orderRes.ok) throw new Error(orderData.error || 'Error al registrar pedido');
+
+      setCreatedOrder({
+        order_number: orderData.order.order_number,
+        total_amount: orderData.order.total_amount,
+        shipping_type: orderData.order.shipping_type,
+      });
+      clearCart();
+      setStep(3);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : 'Error inesperado');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (items.length === 0 && step !== 3) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-obsidian-950 px-4 text-center">
+        <p className="text-zinc-400">Tu carrito está vacío.</p>
+        <Link
+          href="/"
+          className="mt-4 rounded-full bg-gold-500 px-6 py-2.5 text-xs font-semibold text-obsidian-950"
+        >
+          Volver a la tienda
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-obsidian-950 pb-16">
+      {/* Toast */}
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-gold-400/40 bg-obsidian-800 px-4 py-2 text-xs font-medium text-gold-300 shadow-xl">
+          <Check className="h-4 w-4" />
+          {toast}
+        </div>
+      )}
+
+      {/* Header */}
+      <header className="border-b border-white/10 bg-obsidian-950/90 px-4 py-4">
+        <div className="mx-auto flex max-w-2xl items-center justify-between">
+          <Link
+            href="/"
+            className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Volver
+          </Link>
+          <span className="font-serif text-base font-bold gold-gradient-text">
+            {settings.store_name}
+          </span>
+          <span className="text-xs text-zinc-500">
+            {step === 1 ? 'Paso 1/2' : step === 2 ? 'Paso 2/2' : 'Confirmado'}
+          </span>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-2xl px-4 pt-6">
+        {/* PASO 1: DATOS Y ENVÍO */}
+        {step === 1 && (
+          <form onSubmit={handleStep1Submit} className="space-y-6">
+            <div>
+              <h1 className="font-serif text-2xl font-bold text-white">
+                Datos de envío
+              </h1>
+              <p className="mt-1 text-xs text-zinc-400">
+                Completá tus datos para calcular el envío por Andreani al instante.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Nombre completo *
+                </label>
+                <input
+                  required
+                  type="text"
+                  value={form.customer_name}
+                  onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
+                  placeholder="Ej: Juan Pérez"
+                  className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">DNI *</label>
+                <input
+                  required
+                  type="text"
+                  inputMode="numeric"
+                  value={form.customer_dni}
+                  onChange={(e) => setForm({ ...form, customer_dni: e.target.value })}
+                  placeholder="Sin puntos"
+                  className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">
+                  Teléfono (WhatsApp) *
+                </label>
+                <input
+                  required
+                  type="tel"
+                  value={form.customer_phone}
+                  onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
+                  placeholder="11 1234 5678"
+                  className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs text-zinc-400">Email *</label>
+                <input
+                  required
+                  type="email"
+                  value={form.customer_email}
+                  onChange={(e) => setForm({ ...form, customer_email: e.target.value })}
+                  placeholder="tu@email.com"
+                  className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Calle *</label>
+                <input
+                  required
+                  type="text"
+                  value={form.address_street}
+                  onChange={(e) => setForm({ ...form, address_street: e.target.value })}
+                  className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="mb-1 block text-xs text-zinc-400">Altura *</label>
+                  <input
+                    required
+                    type="text"
+                    value={form.address_number}
+                    onChange={(e) => setForm({ ...form, address_number: e.target.value })}
+                    className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs text-zinc-400">Piso/Depto</label>
+                  <input
+                    type="text"
+                    value={form.address_floor_apt}
+                    onChange={(e) =>
+                      setForm({ ...form, address_floor_apt: e.target.value })
+                    }
+                    className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Localidad *</label>
+                <input
+                  required
+                  type="text"
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                  className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-zinc-400">Provincia *</label>
+                <input
+                  required
+                  type="text"
+                  value={form.province}
+                  onChange={(e) => setForm({ ...form, province: e.target.value })}
+                  className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-medium text-gold-300">
+                  Código Postal (4 dígitos) *
+                </label>
+                <input
+                  required
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={form.postal_code}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      postal_code: e.target.value.replace(/\D/g, '').slice(0, 4),
+                    })
+                  }
+                  placeholder="Ej: 1414"
+                  className="w-full rounded-xl border border-gold-500/40 bg-obsidian-900 px-3.5 py-3 text-base font-semibold tracking-widest text-white outline-none focus:border-gold-400"
+                />
+              </div>
+            </div>
+
+            {/* Opciones Andreani */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
+                <Truck className="h-4 w-4 text-gold-400" />
+                <span>Opciones de envío Andreani ({totalWeightGr}g)</span>
+              </div>
+
+              {loadingQuote && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="h-20 animate-pulse rounded-xl border border-white/10 bg-obsidian-900" />
+                  <div className="h-20 animate-pulse rounded-xl border border-white/10 bg-obsidian-900" />
+                </div>
+              )}
+
+              {quoteError && (
+                <p className="text-xs text-red-400">{quoteError}</p>
+              )}
+
+              {!loadingQuote && quotes.length > 0 && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {quotes.map((q) => {
+                    const isSelected = selectedShipping === q.type;
+                    const isBranch = q.type === 'branch';
+                    return (
+                      <button
+                        key={q.type}
+                        type="button"
+                        onClick={() => setSelectedShipping(q.type)}
+                        className={`flex items-center justify-between rounded-xl border p-4 text-left transition ${
+                          isSelected
+                            ? 'border-gold-400 bg-gold-500/15'
+                            : 'border-white/10 bg-obsidian-900 hover:border-white/25'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          {isBranch ? (
+                            <Building2 className="h-5 w-5 text-gold-400" />
+                          ) : (
+                            <HomeIcon className="h-5 w-5 text-gold-400" />
+                          )}
+                          <div>
+                            <p className="text-sm font-semibold text-white">
+                              {isBranch ? 'Retiro en Sucursal' : 'Envío a Domicilio'}
+                            </p>
+                            <p className="text-[11px] text-zinc-400">Andreani</p>
+                          </div>
+                        </div>
+                        <span className="text-base font-bold text-gold-300">
+                          {formatARS(q.price)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={!selectedShipping || loadingQuote}
+              className="w-full rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 py-3.5 text-sm font-semibold text-obsidian-950 shadow-lg shadow-gold-500/20 transition disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Continuar al pago
+            </button>
+          </form>
+        )}
+
+        {/* PASO 2: PAGO POR TRANSFERENCIA (0% COMISIÓN) */}
+        {step === 2 && (
+          <div className="space-y-6">
+            <div>
+              <button
+                onClick={() => setStep(1)}
+                className="mb-2 text-xs text-gold-400 hover:underline"
+              >
+                ← Editar datos de envío
+              </button>
+              <h1 className="font-serif text-2xl font-bold text-white">
+                Transferencia Bancaria
+              </h1>
+              <p className="mt-1 text-xs text-zinc-400">
+                Sin comisiones ni recargos. Transferí el monto exacto y tocá &quot;Ya pagué&quot;.
+              </p>
+            </div>
+
+            {/* Resumen */}
+            <div className="rounded-2xl border border-white/10 bg-obsidian-900 p-4 text-sm">
+              <div className="flex justify-between text-zinc-400">
+                <span>Subtotal productos</span>
+                <span>{formatARS(subtotal)}</span>
+              </div>
+              <div className="mt-1.5 flex justify-between text-zinc-400">
+                <span>
+                  Envío Andreani (
+                  {selectedShipping === 'branch' ? 'Sucursal' : 'Domicilio'})
+                </span>
+                <span>{formatARS(shippingCost)}</span>
+              </div>
+              <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
+                <span className="font-medium text-white">Total exacto a transferir</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xl font-bold text-gold-300">
+                    {formatARS(totalAmount)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyText(String(totalAmount), '¡Monto exacto copiado!')
+                    }
+                    className="flex items-center gap-1 rounded-lg border border-gold-500/40 bg-gold-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-gold-300 active:scale-95"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    Copiar Monto Exacto
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Card Alias destacada */}
+            <div className="rounded-2xl border border-gold-500/40 bg-gradient-to-b from-obsidian-900 to-obsidian-950 p-5 text-center shadow-xl">
+              <p className="text-[11px] uppercase tracking-widest text-gold-400">
+                Alias para transferir
+              </p>
+              <p className="mt-2 select-all font-mono text-xl font-bold tracking-wide text-white">
+                {settings.alias_mp}
+              </p>
+              <p className="mt-1 text-xs text-zinc-400">
+                Titular: {settings.account_holder} • CBU/CVU: {settings.cbu_cvu}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => copyText(settings.alias_mp, '¡Alias copiado!')}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gold-500 py-3.5 text-sm font-bold text-obsidian-950 shadow-md shadow-gold-500/20 transition active:scale-[0.98]"
+              >
+                <Copy className="h-4 w-4" />
+                Copiar Alias
+              </button>
+
+              {/* Accesos rápidos a billeteras */}
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
+                <a
+                  href="mercadopago://"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-obsidian-800 py-2.5 text-xs font-medium text-zinc-200 hover:border-gold-500/40"
+                >
+                  Abrir Mercado Pago
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+                <a
+                  href="modo://"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-obsidian-800 py-2.5 text-xs font-medium text-zinc-200 hover:border-gold-500/40"
+                >
+                  Abrir MODO
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+
+            {/* Subir comprobante (opcional) */}
+            <div className="rounded-2xl border border-white/10 bg-obsidian-900 p-4">
+              <label className="block text-xs font-medium text-zinc-300">
+                Subir comprobante (opcional)
+              </label>
+              <p className="mt-0.5 text-[11px] text-zinc-500">
+                Podés adjuntar captura o PDF para acelerar la verificación.
+              </p>
+              <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-obsidian-950 px-4 py-3 text-xs text-zinc-300 hover:border-gold-500/50">
+                <Upload className="h-4 w-4 text-gold-400" />
+                <span>{receiptFile ? receiptFile.name : 'Elegir imagen o PDF'}</span>
+                <input
+                  type="file"
+                  accept="image/*,application/pdf"
+                  className="hidden"
+                  onChange={(e) => setReceiptFile(e.target.files?.[0] || null)}
+                />
+              </label>
+            </div>
+
+            {submitError && (
+              <p className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
+                {submitError}
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={handleConfirmPayment}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 py-4 text-base font-bold text-obsidian-950 shadow-xl shadow-gold-500/20 transition active:scale-[0.99] disabled:opacity-50"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  Registrando pedido...
+                </>
+              ) : (
+                'Ya pagué'
+              )}
+            </button>
+          </div>
+        )}
+
+        {/* PASO 3: ÉXITO */}
+        {step === 3 && createdOrder && (
+          <div className="rounded-2xl border border-gold-500/30 bg-obsidian-900 p-6 text-center">
+            <CheckCircle2 className="mx-auto h-14 w-14 text-gold-400" />
+            <h1 className="mt-4 font-serif text-2xl font-bold text-white">
+              ¡Pedido #{createdOrder.order_number} recibido!
+            </h1>
+            <p className="mt-2 text-sm text-zinc-300">
+              Total informado:{' '}
+              <strong className="text-gold-300">
+                {formatARS(Number(createdOrder.total_amount))}
+              </strong>
+            </p>
+            <p className="mt-2 text-xs text-zinc-400">
+              Envío seleccionado:{' '}
+              {createdOrder.shipping_type === 'branch'
+                ? 'Retiro en Sucursal Andreani'
+                : 'Envío a Domicilio Andreani'}
+              . En breve verificaremos tu transferencia y recibirás la confirmación.
+            </p>
+
+            <Link
+              href="/"
+              className="mt-6 inline-block rounded-xl bg-gold-500 px-6 py-3 text-xs font-semibold text-obsidian-950"
+            >
+              Volver a la tienda
+            </Link>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+

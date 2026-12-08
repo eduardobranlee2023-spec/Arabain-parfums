@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #050507;
+    color: #f5f5f7;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-[#050507] text-zinc-100 antialiased selection:bg-gold-500/30 selection:text-gold-300;
+    background-image: radial-gradient(
+      circle at 50% 0%,
+      rgba(212, 175, 55, 0.08) 0%,
+      transparent 55%
+    );
+  }
+}
+
+.gold-gradient-text {
+  background: linear-gradient(135deg, #fff1c1 0%, #d4af37 45%, #aa8825 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+@keyframes floatAura {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-14px) scale(1.06);
+    opacity: 0.75;
+  }
+}
+
+@keyframes modalReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-float-aura {
+  animation: floatAura 7s ease-in-out infinite;
+}
+
+.animate-modal-reveal {
+  animation: modalReveal 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.btn-luxury {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-luxury::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  transform: translateX(-120%) skewX(-20deg);
+  transition: none;
+}
+
+.btn-luxury:hover::after {
+  animation: shimmerSweep 0.85s ease-out;
+}

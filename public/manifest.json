@@ -1,0 +1,22 @@
+{
+  "name": "Al-Qasr Parfums - Perfumería Árabe",
+  "short_name": "Al-Qasr",
+  "description": "Perfumes Árabes, Mini Perfumes y Decants en Argentina",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070709",
+  "theme_color": "#D4AF37",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+

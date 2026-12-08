@@ -1,0 +1,847 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Bell,
+  BellRing,
+  Check,
+  Copy,
+  ExternalLink,
+  LogOut,
+  Package,
+  Plus,
+  Settings,
+  ShoppingBag,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
+import type { Order, OrderStatus, Product, StoreSettings } from '@/types';
+import { formatARS } from '@/lib/format';
+
+function urlBase64ToUint8Array(base64String: string) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+export function AdminDashboard() {
+  const [tab, setTab] = useState<'orders' | 'products' | 'settings'>('orders');
+  const [toast, setToast] = useState<string | null>(null);
+  const [pushEnabled, setPushEnabled] = useState(false);
+
+  // Orders state
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [trackingInputs, setTrackingInputs] = useState<Record<string, string>>({});
+
+  // Products state
+  const [products, setProducts] = useState<Product[]>([]);
+  const [newProduct, setNewProduct] = useState({
+    name: '',
+    brand: '',
+    category: 'Perfume',
+    notes: '',
+    image_url: '',
+  });
+  const [newVariants, setNewVariants] = useState<
+    { label: string; price: number; weight_gr: number; stock: number }[]
+  >([]);
+
+  // Settings state
+  const [settings, setSettings] = useState<StoreSettings | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 2500);
+  };
+
+  const fetchOrders = useCallback(async () => {
+    const res = await fetch(`/api/admin/orders?status=${statusFilter}`);
+    if (res.ok) {
+      const data = await res.json();
+      setOrders(data.orders || []);
+    }
+  }, [statusFilter]);
+
+  const fetchProducts = useCallback(async () => {
+    const res = await fetch('/api/admin/products');
+    if (res.ok) {
+      const data = await res.json();
+      setProducts(data.products || []);
+    }
+  }, []);
+
+  const fetchSettings = useCallback(async () => {
+    const res = await fetch('/api/admin/settings');
+    if (res.ok) {
+      const data = await res.json();
+      setSettings(data.settings);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchOrders();
+    fetchProducts();
+    fetchSettings();
+  }, [fetchOrders, fetchProducts, fetchSettings]);
+
+  const handleEnablePush = async () => {
+    try {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+        showToast('Tu navegador no soporta Web Push.');
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        showToast('Permiso de notificaciones denegado.');
+        return;
+      }
+
+      const registration = await navigator.serviceWorker.register('/sw.js');
+      await navigator.serviceWorker.ready;
+
+      const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      if (!vapidKey) {
+        showToast('Falta NEXT_PUBLIC_VAPID_PUBLIC_KEY en .env');
+        return;
+      }
+
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(vapidKey),
+      });
+
+      const res = await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(subscription),
+      });
+
+      if (!res.ok) throw new Error('Error guardando suscripción');
+      setPushEnabled(true);
+      showToast('¡Notificaciones de ventas activadas!');
+    } catch (err) {
+      console.error(err);
+      showToast('No se pudieron activar las notificaciones.');
+    }
+  };
+
+  const handleUpdateOrderStatus = async (id: string, status: OrderStatus) => {
+    const tracking_code = trackingInputs[id];
+    const res = await fetch('/api/admin/orders', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, status, tracking_code }),
+    });
+    if (res.ok) {
+      showToast(`Pedido actualizado a ${status}`);
+      fetchOrders();
+    }
+  };
+
+  const copyAndreaniData = async (o: Order) => {
+    const text = [
+      `Nombre: ${o.customer_name}`,
+      `DNI: ${o.customer_dni}`,
+      `Tel: ${o.customer_phone}`,
+      `Email: ${o.customer_email}`,
+      `Dirección: ${o.address_street} ${o.address_number} ${o.address_floor_apt || ''}`.trim(),
+      `Localidad: ${o.city}, ${o.province}`,
+      `CP: ${o.postal_code}`,
+      `Modalidad: ${o.shipping_type === 'branch' ? 'Sucursal Andreani' : 'Domicilio Andreani'}`,
+    ].join('\n');
+    await navigator.clipboard.writeText(text);
+    showToast('¡Datos para Andreani copiados!');
+  };
+
+  const addStandardDecants = () => {
+    setNewVariants((prev) => [
+      ...prev,
+      { label: 'Decant 5ml', price: 5000, weight_gr: 40, stock: 20 },
+      { label: 'Decant 10ml', price: 10000, weight_gr: 60, stock: 15 },
+    ]);
+  };
+
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  const uploadProductImageFile = async (file: File) => {
+    setUploadingImage(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Error subiendo imagen');
+        return;
+      }
+      setNewProduct((prev) => ({ ...prev, image_url: data.url }));
+      showToast('Imagen subida correctamente');
+    } catch {
+      showToast('Error al subir imagen');
+    } finally {
+      setUploadingImage(false);
+    }
+  };
+
+  const handleProductImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await uploadProductImageFile(file);
+  };
+
+  const handleProductImagePaste = async (
+    e: React.ClipboardEvent<HTMLLabelElement>
+  ) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith('image/')) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          await uploadProductImageFile(file);
+          return;
+        }
+      }
+    }
+  };
+
+  const handleCreateProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const res = await fetch('/api/admin/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...newProduct, variants: newVariants }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Error al guardar producto');
+        return;
+      }
+      setNewProduct({
+        name: '',
+        brand: '',
+        category: 'Perfume',
+        notes: '',
+        image_url: '',
+      });
+      setNewVariants([]);
+      showToast('Producto creado');
+      fetchProducts();
+    } catch {
+      showToast('Error de conexión al guardar producto');
+    }
+  };
+
+  const handleUpdateVariant = async (id: string, price: number, stock: number) => {
+    const res = await fetch('/api/admin/products', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'variant', id, price, stock }),
+    });
+    if (res.ok) {
+      showToast('Variante actualizada');
+      fetchProducts();
+    }
+  };
+
+  const handleDeleteProduct = async (id: string) => {
+    const res = await fetch(`/api/admin/products?id=${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      showToast('Producto eliminado');
+      fetchProducts();
+    }
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!settings) return;
+    const res = await fetch('/api/admin/settings', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(settings),
+    });
+    if (res.ok) {
+      showToast('Configuración guardada');
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch('/api/admin/login', { method: 'DELETE' });
+    window.location.reload();
+  };
+
+  return (
+    <div className="min-h-screen bg-obsidian-950 pb-16">
+      {toast && (
+        <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-gold-400/40 bg-obsidian-800 px-4 py-2 text-xs font-medium text-gold-300 shadow-xl">
+          <Check className="h-4 w-4" />
+          {toast}
+        </div>
+      )}
+
+      {/* Header */}
+      <header className="border-b border-white/10 bg-obsidian-900 px-4 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-gold-400" />
+            <h1 className="font-serif text-lg font-bold text-white">
+              Panel Admin • Arabian Perfumes ARG
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleEnablePush}
+              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                pushEnabled
+                  ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                  : 'bg-gold-500 text-obsidian-950'
+              }`}
+            >
+              {pushEnabled ? (
+                <BellRing className="h-4 w-4" />
+              ) : (
+                <Bell className="h-4 w-4" />
+              )}
+              {pushEnabled ? 'Notificaciones Activas' : 'Activar Notificaciones de Ventas'}
+            </button>
+
+            <button
+              onClick={handleLogout}
+              className="rounded-xl border border-white/10 p-2 text-zinc-400 hover:text-white"
+              title="Cerrar sesión"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <p className="mx-auto mt-2 max-w-6xl text-[11px] text-zinc-400">
+          📱 En iPhone/iOS: tocá <strong>Compartir → Agregar a pantalla de inicio</strong> antes de activar las notificaciones.
+        </p>
+
+        {/* Tabs */}
+        <div className="mx-auto mt-4 flex max-w-6xl gap-2">
+          <button
+            onClick={() => setTab('orders')}
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ${
+              tab === 'orders'
+                ? 'bg-gold-500/20 text-gold-300 border border-gold-500/40'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <ShoppingBag className="h-4 w-4" />
+            Pedidos ({orders.length})
+          </button>
+          <button
+            onClick={() => setTab('products')}
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ${
+              tab === 'products'
+                ? 'bg-gold-500/20 text-gold-300 border border-gold-500/40'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <Package className="h-4 w-4" />
+            Productos ({products.length})
+          </button>
+          <button
+            onClick={() => setTab('settings')}
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ${
+              tab === 'settings'
+                ? 'bg-gold-500/20 text-gold-300 border border-gold-500/40'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <Settings className="h-4 w-4" />
+            Configuración
+          </button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 pt-6">
+        {/* TAB PEDIDOS */}
+        {tab === 'orders' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap gap-2">
+              {['ALL', 'PENDING_VERIFICATION', 'PAID', 'SHIPPED', 'CANCELLED'].map(
+                (st) => (
+                  <button
+                    key={st}
+                    onClick={() => setStatusFilter(st)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium ${
+                      statusFilter === st
+                        ? 'bg-gold-500 text-obsidian-950'
+                        : 'border border-white/10 bg-obsidian-900 text-zinc-400'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                )
+              )}
+            </div>
+
+            {orders.length === 0 ? (
+              <p className="rounded-xl border border-white/10 bg-obsidian-900 p-8 text-center text-sm text-zinc-400">
+                No hay pedidos para mostrar.
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {orders.map((order) => (
+                  <div
+                    key={order.id}
+                    className="rounded-2xl border border-white/10 bg-obsidian-900 p-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2 border-b border-white/10 pb-3">
+                      <div>
+                        <span className="text-xs font-bold text-gold-400">
+                          Pedido #{order.order_number}
+                        </span>
+                        <h3 className="text-base font-semibold text-white">
+                          {order.customer_name} • {formatARS(Number(order.total_amount))}
+                        </h3>
+                        <p className="text-xs text-zinc-400">
+                          DNI {order.customer_dni} • {order.customer_phone} •{' '}
+                          {order.customer_email}
+                        </p>
+                      </div>
+                      <span className="rounded-full border border-gold-500/30 bg-gold-500/10 px-2.5 py-1 text-[11px] font-semibold text-gold-300">
+                        {order.status}
+                      </span>
+                    </div>
+
+                    {/* Items */}
+                    <ul className="mt-3 space-y-1 text-xs text-zinc-300">
+                      {order.items?.map((item, idx) => (
+                        <li key={idx}>
+                          • <strong>{item.quantity}x</strong> {item.brand} {item.name} —{' '}
+                          <span className="text-gold-300">{item.variant_label}</span> (
+                          {formatARS(item.unit_price)})
+                        </li>
+                      ))}
+                    </ul>
+
+                    {/* Dirección & Andreani */}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-obsidian-950 p-3 text-xs text-zinc-400">
+                      <div>
+                        <p>
+                          {order.address_street} {order.address_number}{' '}
+                          {order.address_floor_apt} — {order.city}, {order.province} (CP{' '}
+                          {order.postal_code})
+                        </p>
+                        <p className="text-[11px] text-zinc-500">
+                          Envío:{' '}
+                          {order.shipping_type === 'branch'
+                            ? 'Sucursal Andreani'
+                            : 'Domicilio Andreani'}{' '}
+                          ({formatARS(Number(order.shipping_cost))})
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => copyAndreaniData(order)}
+                        className="flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/10 px-3 py-1.5 text-xs font-semibold text-gold-300"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        Copiar datos para Andreani
+                      </button>
+                    </div>
+
+                    {/* Comprobante & Acciones */}
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        {order.receipt_url ? (
+                          <a
+                            href={order.receipt_url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-gold-400 hover:underline"
+                          >
+                            Ver comprobante
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        ) : (
+                          <span className="text-xs text-zinc-500">
+                            Sin comprobante adjunto
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <input
+                          type="text"
+                          placeholder="Código seguimiento"
+                          value={trackingInputs[order.id] ?? order.tracking_code ?? ''}
+                          onChange={(e) =>
+                            setTrackingInputs({
+                              ...trackingInputs,
+                              [order.id]: e.target.value,
+                            })
+                          }
+                          className="rounded-lg border border-white/10 bg-obsidian-950 px-2.5 py-1.5 text-xs text-white"
+                        />
+                        <button
+                          onClick={() => handleUpdateOrderStatus(order.id, 'PAID')}
+                          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
+                        >
+                          Aprobar Pago
+                        </button>
+                        <button
+                          onClick={() => handleUpdateOrderStatus(order.id, 'SHIPPED')}
+                          className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
+                        >
+                          Marcar Enviado
+                        </button>
+                        <button
+                          onClick={() => handleUpdateOrderStatus(order.id, 'CANCELLED')}
+                          className="rounded-lg bg-red-600/80 px-3 py-1.5 text-xs font-semibold text-white"
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB PRODUCTOS */}
+        {tab === 'products' && (
+          <div className="space-y-6">
+            <form
+              onSubmit={handleCreateProduct}
+              className="rounded-2xl border border-white/10 bg-obsidian-900 p-4 space-y-3"
+            >
+              <h2 className="font-serif text-base font-semibold text-white">
+                Nuevo Perfume / Decant
+              </h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <input
+                  required
+                  placeholder="Nombre (ej: Khamrah)"
+                  value={newProduct.name}
+                  onChange={(e) =>
+                    setNewProduct({ ...newProduct, name: e.target.value })
+                  }
+                  className="rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-xs text-white"
+                />
+                <input
+                  required
+                  placeholder="Marca (ej: Lattafa)"
+                  value={newProduct.brand}
+                  onChange={(e) =>
+                    setNewProduct({ ...newProduct, brand: e.target.value })
+                  }
+                  className="rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-xs text-white"
+                />
+                <select
+                  value={newProduct.category}
+                  onChange={(e) =>
+                    setNewProduct({ ...newProduct, category: e.target.value })
+                  }
+                  className="rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-xs text-white"
+                >
+                  <option value="Perfume">Perfume</option>
+                  <option value="Mini Perfume">Mini Perfume</option>
+                  <option value="Decant">Decant</option>
+                </select>
+                <input
+                  placeholder="Notas olfativas"
+                  value={newProduct.notes}
+                  onChange={(e) =>
+                    setNewProduct({ ...newProduct, notes: e.target.value })
+                  }
+                  className="rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-xs text-white sm:col-span-2"
+                />
+                <div className="flex items-center gap-2">
+                  <label
+                    tabIndex={0}
+                    onMouseEnter={(e) => e.currentTarget.focus()}
+                    onPaste={handleProductImagePaste}
+                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-gold-500/40 bg-obsidian-950 px-3 py-2 text-xs text-gold-300 outline-none hover:bg-gold-500/10 focus:border-gold-400"
+                  >
+                    <span>
+                      {uploadingImage
+                        ? 'Subiendo imagen...'
+                        : newProduct.image_url
+                        ? 'Imagen cargada ✓ (cambiar o Ctrl+V)'
+                        : 'Subir imagen o pegar (Ctrl + V)'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleProductImageUpload}
+                    />
+                  </label>
+                  {newProduct.image_url && (
+                    <img
+                      src={newProduct.image_url}
+                      alt="Preview"
+                      className="h-9 w-9 rounded-lg border border-white/10 object-cover"
+                    />
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={addStandardDecants}
+                  className="flex items-center gap-1 rounded-lg border border-gold-500/40 bg-gold-500/10 px-3 py-1.5 text-xs font-medium text-gold-300"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Agregar Decants estándar 5ml ($5.000) y 10ml ($10.000)
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setNewVariants((prev) => [
+                      ...prev,
+                      { label: '100ml Sellado', price: 60000, weight_gr: 500, stock: 5 },
+                    ])
+                  }
+                  className="rounded-lg border border-white/15 bg-obsidian-800 px-3 py-1.5 text-xs text-zinc-300"
+                >
+                  + Frasco 100ml
+                </button>
+              </div>
+
+              {newVariants.length > 0 && (
+                <div className="space-y-2 pt-2">
+                  {newVariants.map((v, idx) => (
+                    <div key={idx} className="grid grid-cols-4 gap-2 text-xs">
+                      <input
+                        value={v.label}
+                        onChange={(e) => {
+                          const copy = [...newVariants];
+                          copy[idx].label = e.target.value;
+                          setNewVariants(copy);
+                        }}
+                        className="rounded-lg border border-white/10 bg-obsidian-950 px-2 py-1.5 text-white"
+                      />
+                      <input
+                        type="number"
+                        value={v.price}
+                        onChange={(e) => {
+                          const copy = [...newVariants];
+                          copy[idx].price = Number(e.target.value);
+                          setNewVariants(copy);
+                        }}
+                        className="rounded-lg border border-white/10 bg-obsidian-950 px-2 py-1.5 text-white"
+                      />
+                      <input
+                        type="number"
+                        value={v.weight_gr}
+                        onChange={(e) => {
+                          const copy = [...newVariants];
+                          copy[idx].weight_gr = Number(e.target.value);
+                          setNewVariants(copy);
+                        }}
+                        className="rounded-lg border border-white/10 bg-obsidian-950 px-2 py-1.5 text-white"
+                      />
+                      <input
+                        type="number"
+                        value={v.stock}
+                        onChange={(e) => {
+                          const copy = [...newVariants];
+                          copy[idx].stock = Number(e.target.value);
+                          setNewVariants(copy);
+                        }}
+                        className="rounded-lg border border-white/10 bg-obsidian-950 px-2 py-1.5 text-white"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="rounded-xl bg-gold-500 px-5 py-2.5 text-xs font-semibold text-obsidian-950"
+              >
+                Guardar Producto
+              </button>
+            </form>
+
+            <div className="space-y-3">
+              {products.map((p) => (
+                <div
+                  key={p.id}
+                  className="rounded-2xl border border-white/10 bg-obsidian-900 p-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-[11px] uppercase text-gold-400">
+                        {p.brand} • {p.category}
+                      </span>
+                      <h3 className="text-sm font-semibold text-white">{p.name}</h3>
+                    </div>
+                    <button
+                      onClick={() => handleDeleteProduct(p.id)}
+                      className="text-zinc-500 hover:text-red-400"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="mt-3 space-y-2">
+                    {p.product_variants?.map((v) => (
+                      <div
+                        key={v.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-obsidian-950 px-3 py-2 text-xs"
+                      >
+                        <span className="font-medium text-zinc-200">{v.label}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-zinc-400">
+                            Precio: {formatARS(Number(v.price))}
+                          </span>
+                          <span className="text-zinc-400">Stock: {v.stock}</span>
+                          <button
+                            onClick={() =>
+                              handleUpdateVariant(v.id, Number(v.price), v.stock + 5)
+                            }
+                            className="rounded bg-white/10 px-2 py-1 text-[11px] text-white"
+                          >
+                            +5 stock
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB CONFIGURACIÓN */}
+        {tab === 'settings' && settings && (
+          <form
+            onSubmit={handleSaveSettings}
+            className="max-w-xl space-y-4 rounded-2xl border border-white/10 bg-obsidian-900 p-5"
+          >
+            <h2 className="font-serif text-lg font-semibold text-white">
+              Datos de Transferencia & Andreani
+            </h2>
+            <div className="grid grid-cols-1 gap-3 text-xs">
+              <label className="block">
+                <span className="text-zinc-400">Nombre de la tienda</span>
+                <input
+                  value={settings.store_name}
+                  onChange={(e) =>
+                    setSettings({ ...settings, store_name: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
+                />
+              </label>
+              <label className="block">
+                <span className="text-zinc-400">Alias Mercado Pago / Banco</span>
+                <input
+                  value={settings.alias_mp}
+                  onChange={(e) =>
+                    setSettings({ ...settings, alias_mp: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
+                />
+              </label>
+              <label className="block">
+                <span className="text-zinc-400">CBU / CVU</span>
+                <input
+                  value={settings.cbu_cvu}
+                  onChange={(e) =>
+                    setSettings({ ...settings, cbu_cvu: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
+                />
+              </label>
+              <label className="block">
+                <span className="text-zinc-400">Titular de la cuenta</span>
+                <input
+                  value={settings.account_holder}
+                  onChange={(e) =>
+                    setSettings({ ...settings, account_holder: e.target.value })
+                  }
+                  className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
+                />
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="text-zinc-400">CP Origen Andreani</span>
+                  <input
+                    value={settings.origin_postal_code}
+                    onChange={(e) =>
+                      setSettings({ ...settings, origin_postal_code: e.target.value })
+                    }
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-zinc-400">Margen envío (%)</span>
+                  <input
+                    type="number"
+                    value={settings.shipping_buffer_percent}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        shipping_buffer_percent: Number(e.target.value),
+                      })
+                    }
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="text-zinc-400">Fallback Sucursal ($)</span>
+                  <input
+                    type="number"
+                    value={settings.fallback_branch_price}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        fallback_branch_price: Number(e.target.value),
+                      })
+                    }
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-zinc-400">Fallback Domicilio ($)</span>
+                  <input
+                    type="number"
+                    value={settings.fallback_home_price}
+                    onChange={(e) =>
+                      setSettings({
+                        ...settings,
+                        fallback_home_price: Number(e.target.value),
+                      })
+                    }
+                    className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
+                  />
+                </label>
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="rounded-xl bg-gold-500 px-5 py-2.5 text-xs font-semibold text-obsidian-950"
+            >
+              Guardar Configuración
+            </button>
+          </form>
+        )}
+      </main>
+    </div>
+  );
+}
+
