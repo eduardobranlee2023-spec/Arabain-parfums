@@ -48,7 +48,7 @@ export function ProductCard({ product }: { product: Product }) {
         <img
           src={primaryImage}
           alt={`${product.brand} ${product.name}`}
-          className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+          className="h-full w-full object-contain p-2 transition duration-700 group-hover:scale-105"
           loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-transparent to-transparent" />

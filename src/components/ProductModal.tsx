@@ -32,9 +32,27 @@ export function ProductModal({
     .map((s) => s.trim())
     .filter(Boolean);
   const [activeImgIdx, setActiveImgIdx] = useState(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const currentImg =
     images[activeImgIdx] ||
     'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80';
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStartX(e.touches[0].clientX);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX === null || images.length <= 1) return;
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) {
+        setActiveImgIdx((prev) => (prev + 1) % images.length);
+      } else {
+        setActiveImgIdx((prev) => (prev - 1 + images.length) % images.length);
+      }
+    }
+    setTouchStartX(null);
+  };
 
   const handleAddVariant = (
     variantId: string,
@@ -73,12 +91,16 @@ export function ProductModal({
           <X className="h-5 w-5" />
         </button>
 
-        {/* Imagen */}
-        <div className="relative h-72 w-full shrink-0 overflow-hidden bg-obsidian-900 sm:h-auto sm:w-1/2">
+        {/* Imagen con swipe táctil */}
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative h-72 w-full shrink-0 select-none overflow-hidden bg-obsidian-950 sm:h-auto sm:w-1/2"
+        >
           <img
             src={currentImg}
             alt={product.name}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain p-3"
           />
           {images.length > 1 && (
             <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/60 px-2.5 py-1.5 backdrop-blur-md">
