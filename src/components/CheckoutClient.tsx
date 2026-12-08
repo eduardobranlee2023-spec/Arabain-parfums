@@ -506,8 +506,6 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
               <div className="mt-3 grid grid-cols-2 gap-2.5">
                 <a
                   href="https://www.mercadopago.com.ar/home"
-                  target="_blank"
-                  rel="noreferrer"
                   className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-obsidian-800 py-2.5 text-xs font-medium text-zinc-200 hover:border-gold-500/40"
                 >
                   Abrir Mercado Pago
@@ -515,8 +513,6 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                 </a>
                 <a
                   href="https://www.modo.com.ar/"
-                  target="_blank"
-                  rel="noreferrer"
                   className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-obsidian-800 py-2.5 text-xs font-medium text-zinc-200 hover:border-gold-500/40"
                 >
                   Abrir MODO
