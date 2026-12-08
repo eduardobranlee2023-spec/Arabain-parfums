@@ -18,16 +18,19 @@ export function ProductCard({ product }: { product: Product }) {
   const selectedVariant =
     activeVariants.find((v) => v.id === selectedVariantId) || activeVariants[0];
 
-  if (!selectedVariant) return null;
+  const primaryImage =
+    product.image_url?.split('|')[0]?.trim() ||
+    'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80';
 
   const handleAdd = () => {
+    if (!selectedVariant) return;
     addItem({
       product_id: product.id,
       variant_id: selectedVariant.id,
       name: product.name,
       brand: product.brand,
       variant_label: selectedVariant.label,
-      image_url: product.image_url,
+      image_url: primaryImage,
       unit_price: Number(selectedVariant.price),
       weight_gr: Number(selectedVariant.weight_gr),
     });
@@ -43,10 +46,7 @@ export function ProductCard({ product }: { product: Product }) {
         className="relative aspect-[4/5] w-full overflow-hidden bg-obsidian-800 text-left"
       >
         <img
-          src={
-            product.image_url ||
-            'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80'
-          }
+          src={primaryImage}
           alt={`${product.brand} ${product.name}`}
           className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
           loading="lazy"
@@ -157,25 +157,27 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
 
         {/* Precio + CTA */}
-        <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3.5">
-          <div>
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
-              {selectedVariant.label}
-            </p>
-            <p className="text-xl font-bold text-gold-300">
-              {formatARS(Number(selectedVariant.price))}
-            </p>
+        {selectedVariant && (
+          <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3.5">
+            <div>
+              <p className="text-[10px] uppercase tracking-wider text-zinc-500">
+                {selectedVariant.label}
+              </p>
+              <p className="text-xl font-bold text-gold-300">
+                {formatARS(Number(selectedVariant.price))}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={selectedVariant.stock <= 0}
+              onClick={handleAdd}
+              className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 px-4 py-2.5 text-xs font-semibold text-obsidian-950 shadow-md shadow-gold-500/15 transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              {selectedVariant.stock > 0 ? 'Agregar' : 'Sin stock'}
+            </button>
           </div>
-          <button
-            type="button"
-            disabled={selectedVariant.stock <= 0}
-            onClick={handleAdd}
-            className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 px-4 py-2.5 text-xs font-semibold text-obsidian-950 shadow-md shadow-gold-500/15 transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            {selectedVariant.stock > 0 ? 'Agregar' : 'Sin stock'}
-          </button>
-        </div>
+        )}
       </div>
     </article>
     {modalOpen && (

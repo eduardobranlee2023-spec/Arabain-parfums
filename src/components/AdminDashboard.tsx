@@ -181,8 +181,11 @@ export function AdminDashboard() {
         showToast(data.error || 'Error subiendo imagen');
         return;
       }
-      setNewProduct((prev) => ({ ...prev, image_url: data.url }));
-      showToast('Imagen subida correctamente');
+      setNewProduct((prev) => ({
+        ...prev,
+        image_url: prev.image_url ? `${prev.image_url}|${data.url}` : data.url,
+      }));
+      showToast('Imagen agregada correctamente');
     } catch {
       showToast('Error al subir imagen');
     } finally {
@@ -564,33 +567,54 @@ export function AdminDashboard() {
                   }
                   className="rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-xs text-white sm:col-span-2"
                 />
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col gap-2">
                   <label
                     tabIndex={0}
                     onMouseEnter={(e) => e.currentTarget.focus()}
                     onPaste={handleProductImagePaste}
-                    className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-gold-500/40 bg-obsidian-950 px-3 py-2 text-xs text-gold-300 outline-none hover:bg-gold-500/10 focus:border-gold-400"
+                    className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-gold-500/40 bg-obsidian-950 px-3 py-2 text-xs text-gold-300 outline-none hover:bg-gold-500/10 focus:border-gold-400"
                   >
                     <span>
                       {uploadingImage
                         ? 'Subiendo imagen...'
-                        : newProduct.image_url
-                        ? 'Imagen cargada ✓ (cambiar o Ctrl+V)'
-                        : 'Subir imagen o pegar (Ctrl + V)'}
+                        : 'Subir o pegar imágenes (Ctrl + V)'}
                     </span>
                     <input
                       type="file"
                       accept="image/*"
+                      multiple
                       className="hidden"
-                      onChange={handleProductImageUpload}
+                      onChange={async (e) => {
+                        const files = Array.from(e.target.files || []);
+                        for (const f of files) {
+                          await uploadProductImageFile(f);
+                        }
+                      }}
                     />
                   </label>
                   {newProduct.image_url && (
-                    <img
-                      src={newProduct.image_url}
-                      alt="Preview"
-                      className="h-9 w-9 rounded-lg border border-white/10 object-cover"
-                    />
+                    <div className="flex flex-wrap gap-1.5">
+                      {newProduct.image_url.split('|').filter(Boolean).map((url, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          title="Clic para quitar"
+                          onClick={() => {
+                            const remaining = newProduct.image_url
+                              .split('|')
+                              .filter((_, i) => i !== idx)
+                              .join('|');
+                            setNewProduct({ ...newProduct, image_url: remaining });
+                          }}
+                          className="group relative h-10 w-10 overflow-hidden rounded-lg border border-white/15"
+                        >
+                          <img src={url} alt="" className="h-full w-full object-cover" />
+                          <span className="absolute inset-0 hidden items-center justify-center bg-black/70 text-[10px] text-red-400 group-hover:flex">
+                            ✕
+                          </span>
+                        </button>
+                      ))}
+                    </div>
                   )}
                 </div>
               </div>

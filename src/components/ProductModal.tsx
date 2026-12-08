@@ -27,6 +27,15 @@ export function ProductModal({
   const selectedVariant =
     activeVariants.find((v) => v.id === selectedVariantId) || activeVariants[0];
 
+  const images = (product.image_url || '')
+    .split('|')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const [activeImgIdx, setActiveImgIdx] = useState(0);
+  const currentImg =
+    images[activeImgIdx] ||
+    'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80';
+
   const handleAddVariant = (
     variantId: string,
     label: string,
@@ -67,13 +76,25 @@ export function ProductModal({
         {/* Imagen */}
         <div className="relative h-72 w-full shrink-0 overflow-hidden bg-obsidian-900 sm:h-auto sm:w-1/2">
           <img
-            src={
-              product.image_url ||
-              'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80'
-            }
+            src={currentImg}
             alt={product.name}
             className="h-full w-full object-cover"
           />
+          {images.length > 1 && (
+            <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/60 px-2.5 py-1.5 backdrop-blur-md">
+              {images.map((img, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setActiveImgIdx(i)}
+                  className={`h-2 w-2 rounded-full transition ${
+                    i === activeImgIdx ? 'bg-gold-400 scale-125' : 'bg-white/40'
+                  }`}
+                  aria-label={`Imagen ${i + 1}`}
+                />
+              ))}
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0f] via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-[#0b0b0f]/40" />
           <span className="absolute left-4 top-4 rounded-full border border-gold-500/40 bg-black/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-gold-300 backdrop-blur-md">
             {product.category}
