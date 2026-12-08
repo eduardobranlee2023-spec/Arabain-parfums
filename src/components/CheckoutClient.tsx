@@ -505,14 +505,14 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
               {/* Accesos rápidos a billeteras */}
               <div className="mt-3 grid grid-cols-2 gap-2.5">
                 <a
-                  href="https://www.mercadopago.com.ar/home"
+                  href="intent://home#Intent;scheme=mercadopago;package=com.mercadopago.wallet;end"
                   className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-obsidian-800 py-2.5 text-xs font-medium text-zinc-200 hover:border-gold-500/40"
                 >
                   Abrir Mercado Pago
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
                 <a
-                  href="https://www.modo.com.ar/"
+                  href="intent://#Intent;scheme=modo;package=com.playdigital.modo;end"
                   className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-obsidian-800 py-2.5 text-xs font-medium text-zinc-200 hover:border-gold-500/40"
                 >
                   Abrir MODO
