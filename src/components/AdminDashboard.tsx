@@ -704,12 +704,43 @@ export function AdminDashboard() {
                   key={p.id}
                   className="rounded-2xl border border-white/10 bg-obsidian-900 p-4"
                 >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-[11px] uppercase text-gold-400">
-                        {p.brand} • {p.category}
-                      </span>
-                      <h3 className="text-sm font-semibold text-white">{p.name}</h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        defaultValue={p.brand}
+                        id={`brand-${p.id}`}
+                        className="w-28 rounded-lg border border-white/10 bg-obsidian-950 px-2.5 py-1 text-xs text-gold-300"
+                        placeholder="Marca"
+                      />
+                      <input
+                        defaultValue={p.name}
+                        id={`name-${p.id}`}
+                        className="w-44 rounded-lg border border-white/10 bg-obsidian-950 px-2.5 py-1 text-xs font-semibold text-white"
+                        placeholder="Nombre"
+                      />
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const brandEl = document.getElementById(`brand-${p.id}`) as HTMLInputElement;
+                          const nameEl = document.getElementById(`name-${p.id}`) as HTMLInputElement;
+                          const res = await fetch('/api/admin/products', {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              id: p.id,
+                              brand: brandEl?.value ?? p.brand,
+                              name: nameEl?.value ?? p.name,
+                            }),
+                          });
+                          if (res.ok) {
+                            showToast('Producto actualizado');
+                            fetchProducts();
+                          }
+                        }}
+                        className="rounded-lg bg-gold-500/20 px-2.5 py-1 text-[11px] font-semibold text-gold-300 hover:bg-gold-500/30"
+                      >
+                        Guardar
+                      </button>
                     </div>
                     <button
                       onClick={() => handleDeleteProduct(p.id)}
@@ -726,18 +757,39 @@ export function AdminDashboard() {
                         className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-obsidian-950 px-3 py-2 text-xs"
                       >
                         <span className="font-medium text-zinc-200">{v.label}</span>
-                        <div className="flex items-center gap-2">
-                          <span className="text-zinc-400">
-                            Precio: {formatARS(Number(v.price))}
-                          </span>
-                          <span className="text-zinc-400">Stock: {v.stock}</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="flex items-center gap-1 text-zinc-400">
+                            <span>$</span>
+                            <input
+                              type="number"
+                              defaultValue={Number(v.price)}
+                              id={`price-${v.id}`}
+                              className="w-24 rounded border border-white/10 bg-obsidian-900 px-2 py-1 text-xs text-white"
+                            />
+                          </label>
+                          <label className="flex items-center gap-1 text-zinc-400">
+                            <span>Stock:</span>
+                            <input
+                              type="number"
+                              defaultValue={v.stock}
+                              id={`stock-${v.id}`}
+                              className="w-16 rounded border border-white/10 bg-obsidian-900 px-2 py-1 text-xs text-white"
+                            />
+                          </label>
                           <button
-                            onClick={() =>
-                              handleUpdateVariant(v.id, Number(v.price), v.stock + 5)
-                            }
-                            className="rounded bg-white/10 px-2 py-1 text-[11px] text-white"
+                            type="button"
+                            onClick={() => {
+                              const priceEl = document.getElementById(`price-${v.id}`) as HTMLInputElement;
+                              const stockEl = document.getElementById(`stock-${v.id}`) as HTMLInputElement;
+                              handleUpdateVariant(
+                                v.id,
+                                Number(priceEl?.value ?? v.price),
+                                Number(stockEl?.value ?? v.stock)
+                              );
+                            }}
+                            className="rounded bg-gold-500 px-2.5 py-1 text-[11px] font-semibold text-obsidian-950"
                           >
-                            +5 stock
+                            Guardar
                           </button>
                         </div>
                       </div>
