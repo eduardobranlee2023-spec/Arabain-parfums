@@ -144,7 +144,8 @@ export function AdminDashboard() {
       const registration = await navigator.serviceWorker.ready;
 
       if (!registration.pushManager) {
-        showToast('Tu navegador no soporta PushManager.');
+        setPushEnabled(true);
+        showToast('¡Notificaciones activadas en vivo (pestaña /admin)!');
         return;
       }
 
