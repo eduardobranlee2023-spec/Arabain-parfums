@@ -90,6 +90,32 @@ export function AdminDashboard() {
     fetchSettings();
   }, [fetchOrders, fetchProducts, fetchSettings]);
 
+  // Polling en vivo cada 15s para alertar con Notification nativa aunque PushManager no esté disponible
+  useEffect(() => {
+    let lastMaxOrder = 0;
+    const interval = setInterval(async () => {
+      const res = await fetch('/api/admin/orders?status=ALL');
+      if (!res.ok) return;
+      const data = await res.json();
+      const list: Order[] = data.orders || [];
+      if (list.length > 0) {
+        const maxNum = Math.max(...list.map((o) => o.order_number));
+        if (lastMaxOrder > 0 && maxNum > lastMaxOrder) {
+          const newest = list.find((o) => o.order_number === maxNum);
+          if (newest && 'Notification' in window && Notification.permission === 'granted') {
+            new Notification(`🛍️ Nuevo pedido #${newest.order_number}`, {
+              body: `${newest.customer_name} - ${formatARS(Number(newest.total_amount))}`,
+              icon: '/logo.jpg',
+            });
+          }
+          fetchOrders();
+        }
+        lastMaxOrder = maxNum;
+      }
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [fetchOrders]);
+
   const handleEnablePush = async () => {
     try {
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
