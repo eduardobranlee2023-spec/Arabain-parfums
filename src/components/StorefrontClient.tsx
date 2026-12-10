@@ -419,7 +419,7 @@ export function StorefrontClient({
               <p className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-gold-400" />
                 <span>
-                  <strong>Barbería &quot;TRIDENTE&quot;</strong> — Monte Grande, Zona Sur, Buenos Aires (Envíos a todo el país por Andreani)
+                  <strong>Av. Luis Vernet 3860, B1842 Monte Grande</strong>, Provincia de Buenos Aires (Envíos a todo el país por Andreani)
                 </span>
               </p>
             </div>
@@ -468,7 +468,7 @@ export function StorefrontClient({
               />
             </div>
             <p className="flex items-center justify-between text-xs text-zinc-400">
-              <span>📍 Barbería &quot;TRIDENTE&quot; • Monte Grande, Buenos Aires</span>
+              <span>📍 Av. Luis Vernet 3860, B1842 Monte Grande, Buenos Aires</span>
               <a
                 href="https://maps.google.com/?q=-34.7820465,-58.4903741"
                 target="_blank"
