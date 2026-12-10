@@ -414,11 +414,13 @@ export function StorefrontClient({
             <div className="space-y-2 text-xs text-zinc-300">
               <p className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-gold-400" />
-                Lunes a Sábado • 7:30hs - 20hs
+                Lunes a Sábado • 10:00hs - 21:00hs
               </p>
               <p className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-gold-400" />
-                Retiro en local / Envíos a todo el país por Andreani
+                <span>
+                  <strong>Barbería &quot;TRIDENTE&quot;</strong> — Monte Grande, Zona Sur, Buenos Aires (Envíos a todo el país por Andreani)
+                </span>
               </p>
             </div>
 
@@ -452,17 +454,30 @@ export function StorefrontClient({
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-2xl border border-white/10">
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d409.6186879727445!2d-58.4903741!3d-34.7820465!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bcd119b72177d3%3A0xf2e81d7c8e102aef!2zQmFyYmVyw61hICJUUklERU5URSIg8J-UsQ!5e0!3m2!1ses-419!2sar!4v1796754159019!5m2!1ses-419!2sar"
-              width="100%"
-              height="240"
-              style={{ border: 0 }}
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-              title="Ubicación Arabian Perfumes ARG"
-            />
+          <div className="space-y-2">
+            <div className="overflow-hidden rounded-2xl border border-white/10">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d409.6186879727445!2d-58.4903741!3d-34.7820465!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x95bcd119b72177d3%3A0xf2e81d7c8e102aef!2zQmFyYmVyw61hICJUUklERU5URSIg8J-UsQ!5e0!3m2!1ses-419!2sar!4v1796754159019!5m2!1ses-419!2sar"
+                width="100%"
+                height="240"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                title="Ubicación Arabian Perfumes ARG"
+              />
+            </div>
+            <p className="flex items-center justify-between text-xs text-zinc-400">
+              <span>📍 Barbería &quot;TRIDENTE&quot; • Monte Grande, Buenos Aires</span>
+              <a
+                href="https://maps.google.com/?q=-34.7820465,-58.4903741"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-gold-400 hover:underline"
+              >
+                Abrir en Maps
+              </a>
+            </p>
           </div>
         </div>
       </footer>
