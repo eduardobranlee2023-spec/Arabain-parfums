@@ -102,19 +102,25 @@ export function AdminDashboard() {
         return;
       }
 
-      if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        showToast('Tu navegador no soporta Web Push.');
+      if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+        showToast('Tu navegador no soporta notificaciones.');
         return;
       }
 
+      // Llamar requestPermission() de inmediato en el gesto del usuario (requerido por Safari)
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
         showToast('Permiso de notificaciones denegado.');
         return;
       }
 
-      const registration = await navigator.serviceWorker.register('/sw.js');
-      await navigator.serviceWorker.ready;
+      await navigator.serviceWorker.register('/sw.js');
+      const registration = await navigator.serviceWorker.ready;
+
+      if (!registration.pushManager) {
+        showToast('Tu navegador no soporta PushManager.');
+        return;
+      }
 
       const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
       if (!vapidKey) {
