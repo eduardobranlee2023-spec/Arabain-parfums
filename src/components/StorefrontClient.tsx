@@ -414,7 +414,7 @@ export function StorefrontClient({
             <div className="space-y-2 text-xs text-zinc-300">
               <p className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-gold-400" />
-                Lunes a Sábado • 10:00hs - 21:00hs
+                Todos los días (Lunes a Domingo) • 10:00hs - 21:00hs
               </p>
               <p className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-gold-400" />
