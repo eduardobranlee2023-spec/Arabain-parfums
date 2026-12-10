@@ -92,6 +92,16 @@ export function AdminDashboard() {
 
   const handleEnablePush = async () => {
     try {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+
+      if (isIOS && !isStandalone) {
+        showToast('En iPhone: tocá Compartir → Agregar a pantalla de inicio y abrila desde ahí.');
+        return;
+      }
+
       if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         showToast('Tu navegador no soporta Web Push.');
         return;
