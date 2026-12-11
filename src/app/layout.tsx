@@ -7,9 +7,9 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' });
 
 export const metadata: Metadata = {
-  title: 'Arabian Perfumes ARG | Perfumes Árabes, Minis & Decants',
+  title: 'Arabian Perfumes ARG | Originales, Réplicas, Minis y Decants',
   description:
-    'Descubrí fragancias intensas, elegantes y duraderas. Perfumes árabes originales, mini perfumes y decants de 5ml y 10ml en Argentina.',
+    'Descubrí perfumes árabes originales y réplicas, mini perfumes y decants. Envíos por piloto en Gran Buenos Aires y CABA.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,

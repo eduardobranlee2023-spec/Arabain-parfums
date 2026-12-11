@@ -135,7 +135,7 @@ export function CartDrawer() {
               <ArrowRight className="h-4 w-4" />
             </Link>
             <p className="mt-2.5 text-center text-[11px] text-zinc-500">
-              Calculás tu envío Andreani en el siguiente paso • 0% recargo por transferencia
+              Elegís tu zona de envío en GBA en el siguiente paso • 0% recargo por transferencia
             </p>
           </div>
         )}

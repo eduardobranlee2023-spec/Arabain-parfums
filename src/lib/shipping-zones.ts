@@ -1,0 +1,65 @@
+import type { ShippingZone } from '@/types';
+
+const zoneNames = [
+  'CABA',
+  'Avellaneda',
+  'Lanús',
+  'Lomas de Zamora',
+  'Banfield',
+  'Temperley',
+  'Adrogué',
+  'Burzaco',
+  'Berazategui',
+  'Quilmes',
+  'Bernal',
+  'Florencio Varela',
+  'Almirante Brown',
+  'Esteban Echeverría',
+  'Monte Grande',
+  'Ezeiza',
+  'La Matanza',
+  'Morón',
+  'Ituzaingó',
+  'Hurlingham',
+  'Merlo',
+  'Moreno',
+  'San Miguel',
+  'José C. Paz',
+  'Malvinas Argentinas',
+  'Tigre',
+  'San Fernando',
+  'San Isidro',
+  'Vicente López',
+  'General San Martín',
+  'Tres de Febrero',
+  'Quilmes Oeste',
+  'Wilde',
+  'Sarandí',
+  'Gerli',
+  'Remedios de Escalada',
+  'Llavallol',
+  'Rafael Calzada',
+  'Claypole',
+  'Glew',
+  'Longchamps',
+  'Tristán Suárez',
+  'Ciudad Evita',
+  'Ramos Mejía',
+  'San Justo',
+  'Castelar',
+  'Villa Ballester',
+  'Olivos',
+  'Don Torcuato',
+  'General Pacheco',
+];
+
+export const DEFAULT_SHIPPING_ZONES: ShippingZone[] = zoneNames.map((name) => ({
+  id: name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, ''),
+  name,
+  price: null,
+}));

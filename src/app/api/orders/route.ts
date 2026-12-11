@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/server';
 import { sendPushToAllSubscribers } from '@/lib/push';
 import { formatARS } from '@/lib/format';
+import { DEFAULT_SHIPPING_ZONES } from '@/lib/shipping-zones';
 
 export async function POST(req: Request) {
   try {
@@ -19,9 +20,9 @@ export async function POST(req: Request) {
       province,
       postal_code,
       shipping_type,
+      shipping_zone_id,
       shipping_cost,
       subtotal,
-      total_amount,
       items,
       receipt_url,
     } = body;
@@ -35,8 +36,8 @@ export async function POST(req: Request) {
       !address_number ||
       !city ||
       !province ||
-      !postal_code ||
-      !shipping_type ||
+      !shipping_zone_id ||
+      !['pilot', 'pickup'].includes(shipping_type) ||
       !Array.isArray(items) ||
       items.length === 0
     ) {
@@ -47,6 +48,38 @@ export async function POST(req: Request) {
     }
 
     const supabase = createServiceClient();
+    const { data: settings, error: settingsError } = await supabase
+      .from('store_settings')
+      .select('shipping_zones')
+      .eq('id', 1)
+      .single();
+    if (settingsError) {
+      console.error('Error leyendo zonas de envío al crear pedido:', settingsError);
+      return NextResponse.json({ error: 'No se pudieron validar las tarifas de envío.' }, { status: 500 });
+    }
+
+    const zones = Array.isArray(settings?.shipping_zones) && settings.shipping_zones.length
+      ? settings.shipping_zones
+      : DEFAULT_SHIPPING_ZONES;
+    const zone = zones.find((item: { id: string }) => item.id === shipping_zone_id);
+    if (!zone) {
+      return NextResponse.json({ error: 'La zona seleccionada ya no está disponible.' }, { status: 400 });
+    }
+    if (shipping_type === 'pilot' && (typeof zone.price !== 'number' || !Number.isFinite(zone.price) || zone.price < 0)) {
+      return NextResponse.json({ error: 'El envío a esa zona todavía no tiene una tarifa configurada.' }, { status: 400 });
+    }
+    const safeSubtotal = Number(subtotal);
+    if (!Number.isFinite(safeSubtotal) || safeSubtotal < 0) {
+      return NextResponse.json({ error: 'El subtotal del pedido no es válido.' }, { status: 400 });
+    }
+    const shippingCost = shipping_type === 'pickup' ? 0 : Number(zone.price);
+    if (!Number.isFinite(Number(shipping_cost)) || Number(shipping_cost) !== shippingCost) {
+      return NextResponse.json(
+        { error: 'La tarifa de entrega cambió. Volvé al checkout para confirmar el precio actualizado.' },
+        { status: 409 }
+      );
+    }
+
     const { data: order, error } = await supabase
       .from('orders')
       .insert({
@@ -57,13 +90,15 @@ export async function POST(req: Request) {
         address_street,
         address_number,
         address_floor_apt: address_floor_apt || '',
-        city,
-        province,
-        postal_code,
+        city: zone.name,
+        province: zone.name === 'CABA' ? 'Ciudad Autónoma de Buenos Aires' : 'Buenos Aires',
+        postal_code: postal_code || '',
         shipping_type,
-        shipping_cost: Number(shipping_cost || 0),
-        subtotal: Number(subtotal || 0),
-        total_amount: Number(total_amount || 0),
+        shipping_zone_id: zone.id,
+        shipping_zone_name: zone.name,
+        shipping_cost: shippingCost,
+        subtotal: safeSubtotal,
+        total_amount: safeSubtotal + shippingCost,
         items,
         receipt_url: receipt_url || null,
         status: 'PENDING_VERIFICATION',

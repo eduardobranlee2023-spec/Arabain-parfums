@@ -7,8 +7,8 @@ import {
   Check,
   Copy,
   Truck,
-  Building2,
   Home as HomeIcon,
+  MapPin,
   Upload,
   CheckCircle2,
   ExternalLink,
@@ -19,7 +19,7 @@ import { formatARS } from '@/lib/format';
 import type { ShippingQuoteOption, ShippingType, StoreSettings } from '@/types';
 
 export function CheckoutClient({ settings }: { settings: StoreSettings }) {
-  const { items, subtotal, totalWeightGr, clearCart } = useCart();
+  const { items, subtotal, clearCart } = useCart();
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [toast, setToast] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
     address_number: '',
     address_floor_apt: '',
     city: '',
-    province: '',
+    province: 'Buenos Aires',
     postal_code: '',
   });
 
@@ -42,6 +42,10 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
   const [loadingQuote, setLoadingQuote] = useState(false);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [selectedShipping, setSelectedShipping] = useState<ShippingType | null>(null);
+  const [selectedZoneId, setSelectedZoneId] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const zones = settings.shipping_zones || [];
+  const selectedZone = zones.find((zone) => zone.id === selectedZoneId);
 
   // Paso 2: Comprobante y envío de orden
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -60,12 +64,21 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
     setTimeout(() => setToast(null), 2500);
   };
 
-  // Cotizar automáticamente apenas el CP tiene 4 dígitos
+  const chooseZone = (zoneId: string) => {
+    if (zoneId === selectedZoneId) return;
+    setSelectedZoneId(zoneId);
+    setQuotes([]);
+    setSelectedShipping(null);
+    setLoadingQuote(Boolean(zoneId));
+    setQuoteError(null);
+  };
+
+  // Consultar la tarifa fija configurada para la zona seleccionada.
   useEffect(() => {
-    const cp = form.postal_code.trim();
-    if (!/^\d{4}$/.test(cp) || items.length === 0) {
+    if (!selectedZoneId || items.length === 0) {
       setQuotes([]);
       setSelectedShipping(null);
+      setQuoteError(null);
       return;
     }
 
@@ -77,20 +90,23 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
         const res = await fetch('/api/shipping/quote', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            postalCodeDestino: cp,
-            totalCartValue: subtotal,
-            totalWeightGr,
-          }),
+          body: JSON.stringify({ zoneId: selectedZoneId }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Error al cotizar');
         if (!cancelled) {
           setQuotes(data.quotes || []);
-          setSelectedShipping(data.quotes?.[0]?.type || null);
+          const defaultOption = data.quotes?.find(
+            (quote: ShippingQuoteOption) => quote.type === 'pilot'
+          ) || data.quotes?.find(
+            (quote: ShippingQuoteOption) => quote.type === 'pickup'
+          );
+          setSelectedShipping(defaultOption?.type || null);
         }
       } catch (err: unknown) {
         if (!cancelled) {
+          setQuotes([]);
+          setSelectedShipping(null);
           setQuoteError(err instanceof Error ? err.message : 'No se pudo cotizar');
         }
       } finally {
@@ -102,7 +118,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
     return () => {
       cancelled = true;
     };
-  }, [form.postal_code, subtotal, totalWeightGr, items.length]);
+  }, [selectedZoneId, items.length]);
 
   const selectedQuoteObj = quotes.find((q) => q.type === selectedShipping);
   const shippingCost = selectedQuoteObj ? selectedQuoteObj.price : 0;
@@ -119,8 +135,12 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
 
   const handleStep1Submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedShipping) {
-      setQuoteError('Ingresá un código postal válido de 4 dígitos y elegí un envío.');
+    if (!selectedZone || !selectedShipping) {
+      setQuoteError('Elegí una zona y una modalidad de entrega.');
+      return;
+    }
+    if (!acceptedTerms) {
+      setQuoteError('Tenés que aceptar los términos y condiciones para continuar.');
       return;
     }
     setStep(2);
@@ -147,6 +167,9 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
+          city: selectedZone?.name || form.city,
+          province: selectedZone?.name === 'CABA' ? 'Ciudad Autónoma de Buenos Aires' : 'Buenos Aires',
+          shipping_zone_id: selectedZoneId,
           shipping_type: selectedShipping,
           shipping_cost: shippingCost,
           subtotal,
@@ -212,7 +235,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
             {settings.store_name}
           </span>
           <span className="text-xs text-zinc-500">
-            {step === 1 ? 'Paso 1/2' : step === 2 ? 'Paso 2/2' : 'Confirmado'}
+          {step === 1 ? 'Paso 1/2' : step === 2 ? 'Paso 2/2' : 'Confirmado'}
           </span>
         </div>
       </header>
@@ -226,7 +249,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                 Datos de envío
               </h1>
               <p className="mt-1 text-xs text-zinc-400">
-                Completá tus datos para calcular el envío por Andreani al instante.
+                Elegí tu localidad para ver la tarifa fija del piloto antes de pagar.
               </p>
             </div>
 
@@ -319,110 +342,148 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                 </div>
               </div>
 
-              <div>
-                <label className="mb-1 block text-xs text-zinc-400">Localidad *</label>
-                <input
-                  required
-                  type="text"
-                  value={form.city}
-                  onChange={(e) => setForm({ ...form, city: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs text-zinc-400">Provincia *</label>
-                <input
-                  required
-                  type="text"
-                  value={form.province}
-                  onChange={(e) => setForm({ ...form, province: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-obsidian-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-gold-500"
-                />
-              </div>
-
               <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-medium text-gold-300">
-                  Código Postal (4 dígitos) *
+                  Localidad / zona de entrega *
                 </label>
-                <input
+                <select
                   required
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={4}
-                  value={form.postal_code}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      postal_code: e.target.value.replace(/\D/g, '').slice(0, 4),
-                    })
-                  }
-                  placeholder="Ej: 1414"
-                  className="w-full rounded-xl border border-gold-500/40 bg-obsidian-900 px-3.5 py-3 text-base font-semibold tracking-widest text-white outline-none focus:border-gold-400"
-                />
+                  value={selectedZoneId}
+                  onChange={(e) => chooseZone(e.target.value)}
+                  className="w-full rounded-xl border border-gold-500/40 bg-obsidian-900 px-3.5 py-3 text-sm text-white outline-none focus:border-gold-400"
+                >
+                  <option value="">Seleccioná tu localidad</option>
+                  {zones.map((zone) => (
+                    <option key={zone.id} value={zone.id}>{zone.name}</option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] text-zinc-500">
+                  Por ahora cubrimos GBA y CABA. Si no encontrás tu localidad, escribinos antes de comprar.
+                </p>
               </div>
             </div>
 
-            {/* Opciones Andreani */}
-            <div className="space-y-3">
+            <section className="space-y-3 rounded-2xl border border-white/10 bg-obsidian-900/70 p-4 sm:p-5">
               <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-                <Truck className="h-4 w-4 text-gold-400" />
-                <span>Opciones de envío Andreani ({totalWeightGr}g)</span>
+                <MapPin className="h-4 w-4 text-gold-400" />
+                <span>Mapa de zonas de entrega</span>
               </div>
 
-              {loadingQuote && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className="h-20 animate-pulse rounded-xl border border-white/10 bg-obsidian-900" />
-                  <div className="h-20 animate-pulse rounded-xl border border-white/10 bg-obsidian-900" />
-                </div>
-              )}
-
-              {quoteError && (
-                <p className="text-xs text-red-400">{quoteError}</p>
-              )}
-
-              {!loadingQuote && quotes.length > 0 && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {quotes.map((q) => {
-                    const isSelected = selectedShipping === q.type;
-                    const isBranch = q.type === 'branch';
+              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#101817]">
+                <svg viewBox="0 0 640 290" role="img" aria-label="Mapa esquemático de cobertura en GBA y CABA" className="h-auto w-full">
+                  <defs>
+                    <linearGradient id="map-bg" x1="0" x2="1" y1="0" y2="1">
+                      <stop offset="0" stopColor="#172321" />
+                      <stop offset="1" stopColor="#0b1112" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="640" height="290" fill="url(#map-bg)" />
+                  <path d="M0 54H640M0 112H640M0 174H640M0 236H640M82 0V290M180 0V290M282 0V290M386 0V290M492 0V290M580 0V290" stroke="#90a5a0" strokeOpacity=".12" strokeWidth="2" />
+                  <path d="M-20 240C110 205 145 242 240 170S380 136 660 40M-30 98C105 130 155 45 270 92S460 210 670 170" fill="none" stroke="#d4af37" strokeOpacity=".36" strokeWidth="3" />
+                  <text x="24" y="30" fill="#d4af37" fontSize="12" letterSpacing="2">COBERTURA GBA + CABA</text>
+                  {[
+                    { name: 'CABA', x: 470, y: 58 },
+                    { name: 'Avellaneda', x: 420, y: 112 },
+                    { name: 'Quilmes', x: 495, y: 160 },
+                    { name: 'Berazategui', x: 555, y: 210 },
+                    { name: 'Lomas de Zamora', x: 328, y: 154 },
+                    { name: 'Monte Grande', x: 250, y: 220 },
+                  ].map((place) => {
+                    const zone = zones.find((item) => item.name === place.name);
+                    const amount = typeof zone?.price === 'number' ? formatARS(zone.price) : 'A configurar';
                     return (
-                      <button
-                        key={q.type}
-                        type="button"
-                        onClick={() => setSelectedShipping(q.type)}
-                        className={`flex items-center justify-between rounded-xl border p-4 text-left transition ${
-                          isSelected
-                            ? 'border-gold-400 bg-gold-500/15'
-                            : 'border-white/10 bg-obsidian-900 hover:border-white/25'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          {isBranch ? (
-                            <Building2 className="h-5 w-5 text-gold-400" />
-                          ) : (
-                            <HomeIcon className="h-5 w-5 text-gold-400" />
-                          )}
-                          <div>
-                            <p className="text-sm font-semibold text-white">
-                              {isBranch ? 'Retiro en Sucursal' : 'Envío a Domicilio'}
-                            </p>
-                            <p className="text-[11px] text-zinc-400">Andreani</p>
-                          </div>
-                        </div>
-                        <span className="text-base font-bold text-gold-300">
-                          {formatARS(q.price)}
-                        </span>
-                      </button>
+                      <g key={place.name}>
+                        <circle cx={place.x} cy={place.y} r="5" fill="#f3cf71" />
+                        <circle cx={place.x} cy={place.y} r="10" fill="none" stroke="#f3cf71" strokeOpacity=".35" />
+                        <text x={place.x + 12} y={place.y - 2} fill="#f4f1e7" fontSize="11">{place.name}</text>
+                        <text x={place.x + 12} y={place.y + 13} fill="#d4af37" fontSize="10">{amount}</text>
+                      </g>
                     );
                   })}
-                </div>
+                </svg>
+              </div>
+              <p className="text-[10px] text-zinc-500">Mapa orientativo. Seleccioná una localidad para consultar la tarifa exacta.</p>
+
+              <div className="grid max-h-60 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
+                {zones.map((zone) => (
+                  <button
+                    key={zone.id}
+                    type="button"
+                    onClick={() => chooseZone(zone.id)}
+                    className={`rounded-lg border px-3 py-2 text-left transition ${
+                      selectedZoneId === zone.id
+                        ? 'border-gold-400 bg-gold-500/15'
+                        : 'border-white/10 bg-obsidian-950 hover:border-gold-500/40'
+                    }`}
+                  >
+                    <span className="block truncate text-[11px] text-zinc-200">{zone.name}</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-gold-300">
+                      {typeof zone.price === 'number' ? formatARS(zone.price) : 'A configurar'}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {selectedZone && typeof selectedZone.price !== 'number' && (
+                <p className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-amber-200">
+                  La tarifa de {selectedZone.name} todavía no está cargada. Podés elegir retiro en el local o consultar por WhatsApp.
+                </p>
               )}
-            </div>
+            </section>
+
+            {loadingQuote && (
+              <div className="h-16 animate-pulse rounded-xl border border-white/10 bg-obsidian-900" />
+            )}
+            {quoteError && <p className="text-xs text-red-400">{quoteError}</p>}
+
+            {!loadingQuote && quotes.length > 0 && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {quotes.map((quote) => (
+                  <button
+                    key={quote.type}
+                    type="button"
+                    onClick={() => setSelectedShipping(quote.type)}
+                    className={`flex items-center justify-between rounded-xl border p-4 text-left transition ${
+                      selectedShipping === quote.type
+                        ? 'border-gold-400 bg-gold-500/15'
+                        : 'border-white/10 bg-obsidian-900 hover:border-white/25'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      {quote.type === 'pilot' ? (
+                        <Truck className="h-5 w-5 text-gold-400" />
+                      ) : (
+                        <HomeIcon className="h-5 w-5 text-gold-400" />
+                      )}
+                      <div>
+                        <p className="text-sm font-semibold text-white">
+                          {quote.type === 'pilot' ? `Envío por piloto · ${selectedZone?.name}` : 'Retiro en el local · Monte Grande'}
+                        </p>
+                        <p className="text-[11px] text-zinc-400">
+                          {quote.type === 'pilot' ? 'Tarifa fija por localidad' : 'Sin cargo'}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-base font-bold text-gold-300">{formatARS(quote.price)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <label className="flex items-start gap-2 text-[11px] leading-relaxed text-zinc-400">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(event) => setAcceptedTerms(event.target.checked)}
+                className="mt-0.5 accent-[#d4af37]"
+              />
+              <span>
+                Acepto los <Link href="/terminos" target="_blank" className="text-gold-300 underline">Términos y Condiciones</Link> y las políticas de la tienda.
+              </span>
+            </label>
 
             <button
               type="submit"
-              disabled={!selectedShipping || loadingQuote}
+              disabled={!selectedShipping || loadingQuote || !acceptedTerms}
               className="w-full rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 py-3.5 text-sm font-semibold text-obsidian-950 shadow-lg shadow-gold-500/20 transition disabled:cursor-not-allowed disabled:opacity-40"
             >
               Continuar al pago
@@ -456,8 +517,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
               </div>
               <div className="mt-1.5 flex justify-between text-zinc-400">
                 <span>
-                  Envío Andreani (
-                  {selectedShipping === 'branch' ? 'Sucursal' : 'Domicilio'})
+                  {selectedShipping === 'pilot' ? `Envío por piloto (${selectedZone?.name})` : 'Retiro en el local'}
                 </span>
                 <span>{formatARS(shippingCost)}</span>
               </div>
@@ -580,9 +640,9 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
             </p>
             <p className="mt-2 text-xs text-zinc-400">
               Envío seleccionado:{' '}
-              {createdOrder.shipping_type === 'branch'
-                ? 'Retiro en Sucursal Andreani'
-                : 'Envío a Domicilio Andreani'}
+              {createdOrder.shipping_type === 'pickup'
+                ? 'Retiro en el local de Monte Grande'
+                : `Envío por piloto a ${selectedZone?.name || 'tu localidad'}`}
               . En breve verificaremos tu transferencia y recibirás la confirmación.
             </p>
 

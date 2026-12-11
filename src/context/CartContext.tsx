@@ -85,7 +85,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       (acc, item) => acc + item.weight_gr * item.quantity,
       0
     );
-    // Peso inteligente: suma de variantes + 100g de embalaje (mínimo 200g para Andreani)
+    // Peso estimado de los productos más el embalaje.
     const weight = items.length > 0 ? Math.max(200, itemsWeight + 100) : 0;
     return { totalItems: count, subtotal: sub, totalWeightGr: weight };
   }, [items]);

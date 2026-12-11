@@ -177,32 +177,32 @@ export function StorefrontClient({
           className="opacity-65"
         />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/40 via-black/30 to-[#050507]" />
-        <div className="relative z-10 mx-auto max-w-4xl text-center">
+        <div className="animate-fade-up relative z-10 mx-auto max-w-4xl text-center">
           <img
             src="/logo.jpg"
             alt={storeName}
             className="mx-auto mb-5 h-20 w-20 rounded-full border-2 border-gold-500/50 object-cover shadow-[0_0_35px_rgba(212,175,55,0.3)] sm:h-24 sm:w-24"
           />
           <span className="inline-block rounded-full border border-gold-500/30 bg-gold-500/10 px-3 py-1 text-[11px] font-medium uppercase tracking-widest text-gold-300">
-            Perfumería Árabe Original • Argentina
+            Perfumería Árabe • Originales y Réplicas
           </span>
           <h1 className="mt-4 font-serif text-3xl font-bold tracking-tight text-white sm:text-5xl">
             Descubrí fragancias{' '}
             <span className="gold-gradient-text">intensas, elegantes y duraderas</span>
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-zinc-300 sm:text-base">
-            Perfumes que dejan huella desde la primera aplicación. Aromas dulces, amaderados
-            y sofisticados con excelente fijación e inspirados en alta gama.
+            Perfumes que dejan huella desde la primera aplicación. Contamos con fragancias
+            originales y réplicas de alta calidad, con envíos por piloto en todo Gran Buenos Aires.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-zinc-400">
             <span className="flex items-center gap-1.5">
               <Truck className="h-4 w-4 text-gold-400" />
-              Envío Andreani calculado al instante
+              Envíos por Piloto en todo GBA
             </span>
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-gold-400" />
-              100% Originales • 0% Recargos
+              Originales y Réplicas • 0% recargo por transferencia
             </span>
           </div>
         </div>
@@ -247,7 +247,7 @@ export function StorefrontClient({
             No hay productos disponibles en esta categoría por el momento.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="product-grid grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -281,21 +281,21 @@ export function StorefrontClient({
             <div className="rounded-2xl border border-white/10 bg-obsidian-900/80 p-5">
               <ShieldCheck className="h-7 w-7 text-gold-400" />
               <h3 className="mt-3 font-serif text-base font-semibold text-white">
-                100% Originales
+                Originales y Réplicas
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                Extraídos directamente de botellas árabes originales selladas, en
-                atomizadores de vidrio grueso con etiqueta personalizada.
+                Cada publicación indica claramente si es un perfume original o una réplica
+                de alta calidad, para que elijas con total transparencia.
               </p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-obsidian-900/80 p-5">
               <Truck className="h-7 w-7 text-gold-400" />
               <h3 className="mt-3 font-serif text-base font-semibold text-white">
-                Envíos Protegidos
+                Envíos por Piloto en GBA
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                Despachamos por Andreani a sucursal o domicilio con embalaje reforzado
-                anti-impacto y seguro incluido.
+                Coordinamos entregas rápidas con piloto propio en todo Gran Buenos Aires y CABA
+                con tarifas fijas por zona, o retiro sin cargo en Monte Grande.
               </p>
             </div>
           </div>
@@ -350,12 +350,12 @@ export function StorefrontClient({
           <div className="mt-8 space-y-3">
             {[
               {
-                q: '¿Los perfumes son originales?',
-                a: 'Sí, trabajamos únicamente con fragancias árabes originales importadas (Lattafa, Armaf, Afnan, Rasasi, Bharara, entre otras).',
+                q: '¿Los perfumes son originales o réplicas?',
+                a: 'Trabajamos tanto perfumes árabes originales como réplicas. En cada producto vas a ver la etiqueta que indica claramente cuál es su categoría.',
               },
               {
-                q: '¿Cómo se calcula el envío por Andreani?',
-                a: 'Al ingresar tu código postal de 4 dígitos en el checkout, cotizamos automáticamente el peso real de tu pedido (ya sean decants livianos o botellas selladas) con Andreani.',
+                q: '¿Cómo funcionan los envíos por Gran Buenos Aires?',
+                a: 'Realizamos envíos con piloto propio a todo Gran Buenos Aires y CABA con precios fijos según tu localidad, o podés retirar sin cargo en nuestro local de Monte Grande.',
               },
               {
                 q: '¿Por qué el pago es por transferencia?',
@@ -419,7 +419,7 @@ export function StorefrontClient({
               <p className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-gold-400" />
                 <span>
-                  <strong>Av. Luis Vernet 3860, B1842 Monte Grande</strong>, Provincia de Buenos Aires (Envíos a todo el país por Andreani)
+                  <strong>Av. Luis Vernet 3860, B1842 Monte Grande</strong>, Provincia de Buenos Aires (envíos por piloto en GBA y CABA)
                 </span>
               </p>
             </div>
@@ -451,6 +451,12 @@ export function StorefrontClient({
               >
                 Canal de WhatsApp
               </a>
+              <Link
+                href="/terminos"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-obsidian-950 px-4 py-2 text-xs font-medium text-zinc-300 transition hover:border-gold-500/40 hover:text-gold-300"
+              >
+                Términos y Condiciones
+              </Link>
             </div>
           </div>
 

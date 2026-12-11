@@ -17,10 +17,17 @@ export interface Product {
   description: string;
   notes: string;
   category: ProductCategory;
+  authenticity?: 'original' | 'replica';
   image_url: string;
   active: boolean;
   created_at: string;
   product_variants: ProductVariant[];
+}
+
+export interface ShippingZone {
+  id: string;
+  name: string;
+  price: number | null;
 }
 
 export interface StoreSettings {
@@ -29,10 +36,7 @@ export interface StoreSettings {
   alias_mp: string;
   cbu_cvu: string;
   account_holder: string;
-  origin_postal_code: string;
-  shipping_buffer_percent: number;
-  fallback_branch_price: number;
-  fallback_home_price: number;
+  shipping_zones?: ShippingZone[];
 }
 
 export interface CartItem {
@@ -47,7 +51,7 @@ export interface CartItem {
   weight_gr: number;
 }
 
-export type ShippingType = 'branch' | 'home';
+export type ShippingType = 'pilot' | 'pickup' | 'branch' | 'home';
 
 export interface ShippingQuoteOption {
   type: ShippingType;

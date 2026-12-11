@@ -51,7 +51,10 @@ export async function POST(req: Request) {
   }
 
   // Crear producto nuevo (opcionalmente con variantes iniciales)
-  const { name, brand, description, notes, category, image_url, variants } = body;
+  const { name, brand, description, notes, category, authenticity, image_url, variants } = body;
+  if (authenticity !== undefined && !['original', 'replica'].includes(authenticity)) {
+    return NextResponse.json({ error: 'La autenticidad del producto no es válida.' }, { status: 400 });
+  }
   const { data: product, error } = await supabase
     .from('products')
     .insert({
@@ -60,6 +63,7 @@ export async function POST(req: Request) {
       description: description || '',
       notes: notes || '',
       category: category || 'Perfume',
+      authenticity: authenticity === 'replica' ? 'replica' : 'original',
       image_url: image_url || '',
       active: true,
     })
@@ -115,7 +119,10 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ variant: data });
   }
 
-  const { id, active, name, brand, category } = body;
+  const { id, active, name, brand, category, authenticity } = body;
+  if (authenticity !== undefined && !['original', 'replica'].includes(authenticity)) {
+    return NextResponse.json({ error: 'La autenticidad del producto no es válida.' }, { status: 400 });
+  }
   const { data, error } = await supabase
     .from('products')
     .update({
@@ -123,6 +130,9 @@ export async function PATCH(req: Request) {
       ...(name !== undefined && { name }),
       ...(brand !== undefined && { brand }),
       ...(category !== undefined && { category }),
+      ...(authenticity !== undefined && {
+        authenticity: authenticity === 'replica' ? 'replica' : 'original',
+      }),
     })
     .eq('id', id)
     .select()

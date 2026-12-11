@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import { createServiceClient } from '@/lib/supabase/server';
+import type { ShippingZone } from '@/types';
 
 export async function GET() {
   if (!isAdminAuthenticated()) {
@@ -27,6 +28,22 @@ export async function PATCH(req: Request) {
   }
 
   const body = await req.json();
+  if (!Array.isArray(body.shipping_zones)) {
+    return NextResponse.json({ error: 'La lista de zonas de envío no es válida.' }, { status: 400 });
+  }
+  const zoneIds = new Set<string>();
+  const shippingZones: ShippingZone[] = [];
+  for (const zone of body.shipping_zones) {
+    const id = typeof zone?.id === 'string' ? zone.id.trim() : '';
+    const name = typeof zone?.name === 'string' ? zone.name.trim() : '';
+    const price = zone?.price === '' || zone?.price === null ? null : Number(zone?.price);
+    if (!id || !name || zoneIds.has(id) || (price !== null && (!Number.isFinite(price) || price < 0))) {
+      return NextResponse.json({ error: 'Revisá los nombres y precios de las zonas de envío.' }, { status: 400 });
+    }
+    zoneIds.add(id);
+    shippingZones.push({ id, name, price });
+  }
+
   const supabase = createServiceClient();
 
   const { data, error } = await supabase
@@ -36,10 +53,7 @@ export async function PATCH(req: Request) {
       alias_mp: body.alias_mp,
       cbu_cvu: body.cbu_cvu,
       account_holder: body.account_holder,
-      origin_postal_code: body.origin_postal_code,
-      shipping_buffer_percent: Number(body.shipping_buffer_percent || 0),
-      fallback_branch_price: Number(body.fallback_branch_price || 11500),
-      fallback_home_price: Number(body.fallback_home_price || 14800),
+      shipping_zones: shippingZones,
     })
     .eq('id', 1)
     .select()

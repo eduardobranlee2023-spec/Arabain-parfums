@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS public.products (
   description text NOT NULL DEFAULT '',
   notes text NOT NULL DEFAULT '',
   category text NOT NULL CHECK (category IN ('Perfume', 'Mini Perfume', 'Decant')),
+  authenticity text NOT NULL DEFAULT 'original',
   image_url text NOT NULL DEFAULT '',
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
@@ -32,6 +33,9 @@ CREATE TABLE IF NOT EXISTS public.product_variants (
 
 CREATE INDEX IF NOT EXISTS idx_product_variants_product_id ON public.product_variants(product_id);
 
+ALTER TABLE public.products
+  ADD COLUMN IF NOT EXISTS authenticity text NOT NULL DEFAULT 'original';
+
 -- 3. CONFIGURACIÓN DE LA TIENDA
 CREATE TABLE IF NOT EXISTS public.store_settings (
   id int PRIMARY KEY DEFAULT 1 CHECK (id = 1),
@@ -39,11 +43,11 @@ CREATE TABLE IF NOT EXISTS public.store_settings (
   alias_mp text NOT NULL DEFAULT 'ALQASR.PARFUMS.MP',
   cbu_cvu text NOT NULL DEFAULT '0000003100012345678901',
   account_holder text NOT NULL DEFAULT 'Al-Qasr Parfums SAS',
-  origin_postal_code text NOT NULL DEFAULT '1842',
-  shipping_buffer_percent numeric(5, 2) NOT NULL DEFAULT 0,
-  fallback_branch_price numeric(12, 2) NOT NULL DEFAULT 11500,
-  fallback_home_price numeric(12, 2) NOT NULL DEFAULT 14800
+  shipping_zones jsonb NOT NULL DEFAULT '[]'::jsonb
 );
+
+ALTER TABLE public.store_settings
+  ADD COLUMN IF NOT EXISTS shipping_zones jsonb NOT NULL DEFAULT '[]'::jsonb;
 
 -- 4. PEDIDOS
 CREATE TABLE IF NOT EXISTS public.orders (
@@ -58,8 +62,10 @@ CREATE TABLE IF NOT EXISTS public.orders (
   address_floor_apt text NOT NULL DEFAULT '',
   city text NOT NULL,
   province text NOT NULL,
-  postal_code text NOT NULL,
-  shipping_type text NOT NULL CHECK (shipping_type IN ('branch', 'home')),
+  postal_code text NOT NULL DEFAULT '',
+  shipping_type text NOT NULL CHECK (shipping_type IN ('branch', 'home', 'pilot', 'pickup')),
+  shipping_zone_id text,
+  shipping_zone_name text,
   shipping_cost numeric(12, 2) NOT NULL DEFAULT 0,
   subtotal numeric(12, 2) NOT NULL DEFAULT 0,
   total_amount numeric(12, 2) NOT NULL DEFAULT 0,
@@ -69,6 +75,16 @@ CREATE TABLE IF NOT EXISTS public.orders (
   tracking_code text NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.orders
+  ADD COLUMN IF NOT EXISTS shipping_zone_id text,
+  ADD COLUMN IF NOT EXISTS shipping_zone_name text;
+
+ALTER TABLE public.orders
+  DROP CONSTRAINT IF EXISTS orders_shipping_type_check;
+ALTER TABLE public.orders
+  ADD CONSTRAINT orders_shipping_type_check
+  CHECK (shipping_type IN ('branch', 'home', 'pilot', 'pickup'));
 
 CREATE INDEX IF NOT EXISTS idx_orders_status ON public.orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON public.orders(created_at DESC);
@@ -125,11 +141,10 @@ CREATE POLICY "Public read comprobantes"
 -- DATOS SEMILLA (SEED)
 -- ============================================================================
 INSERT INTO public.store_settings (
-  id, store_name, alias_mp, cbu_cvu, account_holder,
-  origin_postal_code, shipping_buffer_percent, fallback_branch_price, fallback_home_price
+  id, store_name, alias_mp, cbu_cvu, account_holder, shipping_zones
 ) VALUES (
   1, 'Al-Qasr Parfums', 'ALQASR.PARFUMS.MP', '0000003100012345678901',
-  'Al-Qasr Parfums', '1842', 0, 11500, 14800
+  'Al-Qasr Parfums', '[]'::jsonb
 ) ON CONFLICT (id) DO NOTHING;
 
 -- Seed de Perfumes Árabes + Variantes (Decant 5ml $5000, Decant 10ml $10000, Mini, Frasco 100ml)

@@ -255,7 +255,7 @@ export function ProductModal({
 
           <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
             <ShieldCheck className="h-3.5 w-3.5 text-gold-500/70" />
-            Original garantizado • Envíos Andreani a todo el país
+            {product.authenticity === 'replica' ? 'Réplica' : 'Perfume original'} • Envíos por piloto en GBA
           </p>
         </div>
       </div>

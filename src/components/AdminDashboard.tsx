@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { Order, OrderStatus, Product, StoreSettings } from '@/types';
 import { formatARS } from '@/lib/format';
+import { DEFAULT_SHIPPING_ZONES } from '@/lib/shipping-zones';
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -27,6 +28,13 @@ function urlBase64ToUint8Array(base64String: string) {
     outputArray[i] = rawData.charCodeAt(i);
   }
   return outputArray;
+}
+
+function getDeliveryLabel(shippingType: Order['shipping_type']) {
+  if (shippingType === 'pilot') return 'Envío por piloto';
+  if (shippingType === 'pickup') return 'Retiro en el local';
+  if (shippingType === 'branch') return 'Retiro en sucursal (pedido anterior)';
+  return 'Entrega a domicilio (pedido anterior)';
 }
 
 export function AdminDashboard() {
@@ -41,13 +49,22 @@ export function AdminDashboard() {
 
   // Products state
   const [products, setProducts] = useState<Product[]>([]);
-  const [newProduct, setNewProduct] = useState({
+  const [newProduct, setNewProduct] = useState<{
+    name: string;
+    brand: string;
+    category: string;
+    authenticity: 'original' | 'replica';
+    notes: string;
+    image_url: string;
+  }>({
     name: '',
     brand: '',
     category: 'Perfume',
+    authenticity: 'original',
     notes: '',
     image_url: '',
   });
+  const [newZoneName, setNewZoneName] = useState('');
   const [newVariants, setNewVariants] = useState<
     { label: string; price: number; weight_gr: number; stock: number }[]
   >([]);
@@ -80,7 +97,12 @@ export function AdminDashboard() {
     const res = await fetch('/api/admin/settings');
     if (res.ok) {
       const data = await res.json();
-      setSettings(data.settings);
+      setSettings({
+        ...data.settings,
+        shipping_zones: data.settings.shipping_zones?.length
+          ? data.settings.shipping_zones
+          : DEFAULT_SHIPPING_ZONES,
+      });
     }
   }, []);
 
@@ -188,7 +210,7 @@ export function AdminDashboard() {
     }
   };
 
-  const copyAndreaniData = async (o: Order) => {
+  const copyDeliveryData = async (o: Order) => {
     const text = [
       `Nombre: ${o.customer_name}`,
       `DNI: ${o.customer_dni}`,
@@ -197,10 +219,10 @@ export function AdminDashboard() {
       `Dirección: ${o.address_street} ${o.address_number} ${o.address_floor_apt || ''}`.trim(),
       `Localidad: ${o.city}, ${o.province}`,
       `CP: ${o.postal_code}`,
-      `Modalidad: ${o.shipping_type === 'branch' ? 'Sucursal Andreani' : 'Domicilio Andreani'}`,
+      `Entrega: ${getDeliveryLabel(o.shipping_type)}`,
     ].join('\n');
     await navigator.clipboard.writeText(text);
-    showToast('¡Datos para Andreani copiados!');
+    showToast('¡Datos de entrega copiados!');
   };
 
   const addStandardDecants = () => {
@@ -278,6 +300,7 @@ export function AdminDashboard() {
         name: '',
         brand: '',
         category: 'Perfume',
+        authenticity: 'original',
         notes: '',
         image_url: '',
       });
@@ -319,7 +342,25 @@ export function AdminDashboard() {
     });
     if (res.ok) {
       showToast('Configuración guardada');
+    } else {
+      const data = await res.json();
+      showToast(data.error || 'No se pudo guardar la configuración');
     }
+  };
+
+  const addShippingZone = () => {
+    const name = newZoneName.trim();
+    if (!name || !settings) return;
+    if (settings.shipping_zones?.some((zone) => zone.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+      showToast('Esa localidad ya está en la lista');
+      return;
+    }
+    const id = `zone-${Date.now()}`;
+    setSettings({
+      ...settings,
+      shipping_zones: [...(settings.shipping_zones || []), { id, name, price: null }],
+    });
+    setNewZoneName('');
   };
 
   const handleLogout = async () => {
@@ -349,11 +390,10 @@ export function AdminDashboard() {
           <div className="flex items-center gap-2">
             <button
               onClick={handleEnablePush}
-              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                pushEnabled
+              className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${pushEnabled
                   ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                   : 'bg-gold-500 text-obsidian-950'
-              }`}
+                }`}
             >
               {pushEnabled ? (
                 <BellRing className="h-4 w-4" />
@@ -381,33 +421,30 @@ export function AdminDashboard() {
         <div className="mx-auto mt-4 flex max-w-6xl gap-2">
           <button
             onClick={() => setTab('orders')}
-            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ${
-              tab === 'orders'
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ${tab === 'orders'
                 ? 'bg-gold-500/20 text-gold-300 border border-gold-500/40'
                 : 'text-zinc-400 hover:text-white'
-            }`}
+              }`}
           >
             <ShoppingBag className="h-4 w-4" />
             Pedidos ({orders.length})
           </button>
           <button
             onClick={() => setTab('products')}
-            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ${
-              tab === 'products'
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ${tab === 'products'
                 ? 'bg-gold-500/20 text-gold-300 border border-gold-500/40'
                 : 'text-zinc-400 hover:text-white'
-            }`}
+              }`}
           >
             <Package className="h-4 w-4" />
             Productos ({products.length})
           </button>
           <button
             onClick={() => setTab('settings')}
-            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ${
-              tab === 'settings'
+            className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold ${tab === 'settings'
                 ? 'bg-gold-500/20 text-gold-300 border border-gold-500/40'
                 : 'text-zinc-400 hover:text-white'
-            }`}
+              }`}
           >
             <Settings className="h-4 w-4" />
             Configuración
@@ -425,11 +462,10 @@ export function AdminDashboard() {
                   <button
                     key={st}
                     onClick={() => setStatusFilter(st)}
-                    className={`rounded-full px-3 py-1.5 text-xs font-medium ${
-                      statusFilter === st
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium ${statusFilter === st
                         ? 'bg-gold-500 text-obsidian-950'
                         : 'border border-white/10 bg-obsidian-900 text-zinc-400'
-                    }`}
+                      }`}
                   >
                     {st}
                   </button>
@@ -477,7 +513,7 @@ export function AdminDashboard() {
                       ))}
                     </ul>
 
-                    {/* Dirección & Andreani */}
+                    {/* Dirección y entrega */}
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-obsidian-950 p-3 text-xs text-zinc-400">
                       <div>
                         <p>
@@ -487,18 +523,16 @@ export function AdminDashboard() {
                         </p>
                         <p className="text-[11px] text-zinc-500">
                           Envío:{' '}
-                          {order.shipping_type === 'branch'
-                            ? 'Sucursal Andreani'
-                            : 'Domicilio Andreani'}{' '}
+                          {getDeliveryLabel(order.shipping_type)}{' '}
                           ({formatARS(Number(order.shipping_cost))})
                         </p>
                       </div>
                       <button
-                        onClick={() => copyAndreaniData(order)}
+                        onClick={() => copyDeliveryData(order)}
                         className="flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/10 px-3 py-1.5 text-xs font-semibold text-gold-300"
                       >
                         <Copy className="h-3.5 w-3.5" />
-                        Copiar datos para Andreani
+                        Copiar datos de entrega
                       </button>
                     </div>
 
@@ -601,6 +635,19 @@ export function AdminDashboard() {
                   <option value="Perfume">Perfume</option>
                   <option value="Mini Perfume">Mini Perfume</option>
                   <option value="Decant">Decant</option>
+                </select>
+                <select
+                  value={newProduct.authenticity}
+                  onChange={(e) =>
+                    setNewProduct({
+                      ...newProduct,
+                      authenticity: e.target.value as 'original' | 'replica',
+                    })
+                  }
+                  className="rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-xs text-white"
+                >
+                  <option value="original">Original</option>
+                  <option value="replica">Réplica</option>
                 </select>
                 <input
                   placeholder="Notas olfativas"
@@ -773,6 +820,9 @@ export function AdminDashboard() {
                               id: p.id,
                               brand: brandEl?.value ?? p.brand,
                               name: nameEl?.value ?? p.name,
+                              authenticity: (
+                                document.getElementById(`authenticity-${p.id}`) as HTMLSelectElement
+                              )?.value ?? p.authenticity ?? 'original',
                             }),
                           });
                           if (res.ok) {
@@ -784,6 +834,15 @@ export function AdminDashboard() {
                       >
                         Guardar
                       </button>
+                      <select
+                        id={`authenticity-${p.id}`}
+                        defaultValue={p.authenticity || 'original'}
+                        aria-label={`Autenticidad de ${p.name}`}
+                        className="rounded-lg border border-white/10 bg-obsidian-950 px-2.5 py-1 text-xs text-zinc-200"
+                      >
+                        <option value="original">Original</option>
+                        <option value="replica">Réplica</option>
+                      </select>
                     </div>
                     <button
                       onClick={() => handleDeleteProduct(p.id)}
@@ -851,7 +910,7 @@ export function AdminDashboard() {
             className="max-w-xl space-y-4 rounded-2xl border border-white/10 bg-obsidian-900 p-5"
           >
             <h2 className="font-serif text-lg font-semibold text-white">
-              Datos de Transferencia & Andreani
+              Datos de transferencia y entregas
             </h2>
             <div className="grid grid-cols-1 gap-3 text-xs">
               <label className="block">
@@ -894,63 +953,90 @@ export function AdminDashboard() {
                   className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
                 />
               </label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block">
-                  <span className="text-zinc-400">CP Origen Andreani</span>
-                  <input
-                    value={settings.origin_postal_code}
-                    onChange={(e) =>
-                      setSettings({ ...settings, origin_postal_code: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-zinc-400">Margen envío (%)</span>
-                  <input
-                    type="number"
-                    value={settings.shipping_buffer_percent}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        shipping_buffer_percent: Number(e.target.value),
-                      })
-                    }
-                    className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
-                  />
-                </label>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block">
-                  <span className="text-zinc-400">Fallback Sucursal ($)</span>
-                  <input
-                    type="number"
-                    value={settings.fallback_branch_price}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        fallback_branch_price: Number(e.target.value),
-                      })
-                    }
-                    className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-zinc-400">Fallback Domicilio ($)</span>
-                  <input
-                    type="number"
-                    value={settings.fallback_home_price}
-                    onChange={(e) =>
-                      setSettings({
-                        ...settings,
-                        fallback_home_price: Number(e.target.value),
-                      })
-                    }
-                    className="mt-1 w-full rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-white"
-                  />
-                </label>
-              </div>
             </div>
+            <section className="space-y-3 rounded-xl border border-white/10 bg-obsidian-950/70 p-4">
+              <div>
+                <h3 className="text-sm font-semibold text-white">Tarifas fijas por localidad</h3>
+                <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                  Cargá el precio del piloto en pesos. Dejá el campo vacío hasta confirmar una tarifa; así no se ofrecerá el envío pago a esa zona.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  value={newZoneName}
+                  onChange={(e) => setNewZoneName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addShippingZone();
+                    }
+                  }}
+                  placeholder="Agregar localidad o zona"
+                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-obsidian-900 px-3 py-2 text-xs text-white"
+                />
+                <button
+                  type="button"
+                  onClick={addShippingZone}
+                  className="rounded-lg border border-gold-500/40 px-3 py-2 text-xs font-medium text-gold-300"
+                >
+                  Agregar zona
+                </button>
+              </div>
+              <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
+                {(settings.shipping_zones || []).map((zone) => (
+                  <div key={zone.id} className="grid grid-cols-[minmax(0,1fr)_112px_32px] items-center gap-2">
+                    <input
+                      value={zone.name}
+                      aria-label={`Localidad ${zone.name}`}
+                      onChange={(e) =>
+                        setSettings({
+                          ...settings,
+                          shipping_zones: settings.shipping_zones?.map((item) =>
+                            item.id === zone.id ? { ...item, name: e.target.value } : item
+                          ),
+                        })
+                      }
+                      className="min-w-0 rounded-lg border border-white/10 bg-obsidian-900 px-2.5 py-2 text-xs text-white"
+                    />
+                    <label className="relative">
+                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-500">$</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={zone.price ?? ''}
+                        placeholder="Pendiente"
+                        aria-label={`Tarifa de ${zone.name}`}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            shipping_zones: settings.shipping_zones?.map((item) =>
+                              item.id === zone.id
+                                ? { ...item, price: e.target.value === '' ? null : Number(e.target.value) }
+                                : item
+                            ),
+                          })
+                        }
+                        className="w-full rounded-lg border border-white/10 bg-obsidian-900 py-2 pl-6 pr-2 text-xs text-white"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      title={`Quitar ${zone.name}`}
+                      onClick={() =>
+                        setSettings({
+                          ...settings,
+                          shipping_zones: settings.shipping_zones?.filter((item) => item.id !== zone.id),
+                        })
+                      }
+                      className="rounded-lg p-2 text-zinc-500 transition hover:bg-red-500/10 hover:text-red-300"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
             <button
               type="submit"
               className="rounded-xl bg-gold-500 px-5 py-2.5 text-xs font-semibold text-obsidian-950"
