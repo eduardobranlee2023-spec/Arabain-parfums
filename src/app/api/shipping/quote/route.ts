@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/server';
-import { DEFAULT_SHIPPING_ZONES } from '@/lib/shipping-zones';
+import { getShippingZoneLabel, mergeShippingZones } from '@/lib/shipping-zones';
 
 export async function POST(req: Request) {
   try {
@@ -19,16 +19,14 @@ export async function POST(req: Request) {
       console.error('Error leyendo zonas de envío:', error);
       return NextResponse.json({ error: 'No se pudieron leer las tarifas de envío.' }, { status: 500 });
     }
-    const zones = Array.isArray(settings?.shipping_zones) && settings.shipping_zones.length
-      ? settings.shipping_zones
-      : DEFAULT_SHIPPING_ZONES;
+    const zones = mergeShippingZones(settings?.shipping_zones || []);
     const zone = zones.find((item: { id: string }) => item.id === zoneId);
     if (!zone) {
       return NextResponse.json({ error: 'La zona seleccionada no está disponible.' }, { status: 400 });
     }
 
     return NextResponse.json({
-      zone: { id: zone.id, name: zone.name },
+      zone: { id: zone.id, name: zone.name, municipality: zone.municipality, label: getShippingZoneLabel(zone) },
       quotes: [
         ...(typeof zone.price === 'number' && Number.isFinite(zone.price) && zone.price >= 0
           ? [{ type: 'pilot', price: zone.price }]

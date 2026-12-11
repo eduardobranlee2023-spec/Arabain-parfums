@@ -2,7 +2,7 @@ import React from 'react';
 import { createServiceClient } from '@/lib/supabase/server';
 import { CheckoutClient } from '@/components/CheckoutClient';
 import type { StoreSettings } from '@/types';
-import { DEFAULT_SHIPPING_ZONES } from '@/lib/shipping-zones';
+import { DEFAULT_SHIPPING_ZONES, mergeShippingZones } from '@/lib/shipping-zones';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,8 +24,9 @@ export default async function CheckoutPage() {
   };
 
   const checkoutSettings = (settings as StoreSettings) || fallbackSettings;
-  checkoutSettings.shipping_zones =
-    checkoutSettings.shipping_zones?.length ? checkoutSettings.shipping_zones : DEFAULT_SHIPPING_ZONES;
+  checkoutSettings.shipping_zones = mergeShippingZones(
+    checkoutSettings.shipping_zones || []
+  );
 
   return <CheckoutClient settings={checkoutSettings} />;
 }

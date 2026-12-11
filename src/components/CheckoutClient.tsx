@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
   ArrowLeft,
   Check,
@@ -16,7 +17,16 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatARS } from '@/lib/format';
+import {
+  filterShippingZones,
+  getShippingZoneLabel,
+} from '@/lib/shipping-zones';
 import type { ShippingQuoteOption, ShippingType, StoreSettings } from '@/types';
+
+const ShippingZonesMap = dynamic(
+  () => import('@/components/ShippingZonesMap').then((module) => module.ShippingZonesMap),
+  { ssr: false, loading: () => <div className="h-[340px] animate-pulse rounded-xl bg-obsidian-900 sm:h-[430px]" /> }
+);
 
 export function CheckoutClient({ settings }: { settings: StoreSettings }) {
   const { items, subtotal, clearCart } = useCart();
@@ -43,9 +53,14 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [selectedShipping, setSelectedShipping] = useState<ShippingType | null>(null);
   const [selectedZoneId, setSelectedZoneId] = useState('');
+  const [zoneSearch, setZoneSearch] = useState('');
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const zones = settings.shipping_zones || [];
   const selectedZone = zones.find((zone) => zone.id === selectedZoneId);
+  const visibleZones = useMemo(
+    () => filterShippingZones(zones, zoneSearch),
+    [zones, zoneSearch]
+  );
 
   // Paso 2: Comprobante y envío de orden
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
@@ -168,7 +183,9 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
         body: JSON.stringify({
           ...form,
           city: selectedZone?.name || form.city,
-          province: selectedZone?.name === 'CABA' ? 'Ciudad Autónoma de Buenos Aires' : 'Buenos Aires',
+          province: selectedZone?.municipality === 'CABA' || selectedZone?.name === 'CABA'
+            ? 'Ciudad Autónoma de Buenos Aires'
+            : 'Buenos Aires',
           shipping_zone_id: selectedZoneId,
           shipping_type: selectedShipping,
           shipping_cost: shippingCost,
@@ -354,11 +371,11 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                 >
                   <option value="">Seleccioná tu localidad</option>
                   {zones.map((zone) => (
-                    <option key={zone.id} value={zone.id}>{zone.name}</option>
+                    <option key={zone.id} value={zone.id}>{getShippingZoneLabel(zone)}</option>
                   ))}
                 </select>
                 <p className="mt-1 text-[11px] text-zinc-500">
-                  Por ahora cubrimos GBA y CABA. Si no encontrás tu localidad, escribinos antes de comprar.
+                  Cubrimos CABA y los 40 municipios del AMBA. Si no encontrás tu localidad, escribinos antes de comprar.
                 </p>
               </div>
             </div>
@@ -369,43 +386,30 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                 <span>Mapa de zonas de entrega</span>
               </div>
 
-              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#101817]">
-                <svg viewBox="0 0 640 290" role="img" aria-label="Mapa esquemático de cobertura en GBA y CABA" className="h-auto w-full">
-                  <defs>
-                    <linearGradient id="map-bg" x1="0" x2="1" y1="0" y2="1">
-                      <stop offset="0" stopColor="#172321" />
-                      <stop offset="1" stopColor="#0b1112" />
-                    </linearGradient>
-                  </defs>
-                  <rect width="640" height="290" fill="url(#map-bg)" />
-                  <path d="M0 54H640M0 112H640M0 174H640M0 236H640M82 0V290M180 0V290M282 0V290M386 0V290M492 0V290M580 0V290" stroke="#90a5a0" strokeOpacity=".12" strokeWidth="2" />
-                  <path d="M-20 240C110 205 145 242 240 170S380 136 660 40M-30 98C105 130 155 45 270 92S460 210 670 170" fill="none" stroke="#d4af37" strokeOpacity=".36" strokeWidth="3" />
-                  <text x="24" y="30" fill="#d4af37" fontSize="12" letterSpacing="2">COBERTURA GBA + CABA</text>
-                  {[
-                    { name: 'CABA', x: 470, y: 58 },
-                    { name: 'Avellaneda', x: 420, y: 112 },
-                    { name: 'Quilmes', x: 495, y: 160 },
-                    { name: 'Berazategui', x: 555, y: 210 },
-                    { name: 'Lomas de Zamora', x: 328, y: 154 },
-                    { name: 'Monte Grande', x: 250, y: 220 },
-                  ].map((place) => {
-                    const zone = zones.find((item) => item.name === place.name);
-                    const amount = typeof zone?.price === 'number' ? formatARS(zone.price) : 'A configurar';
-                    return (
-                      <g key={place.name}>
-                        <circle cx={place.x} cy={place.y} r="5" fill="#f3cf71" />
-                        <circle cx={place.x} cy={place.y} r="10" fill="none" stroke="#f3cf71" strokeOpacity=".35" />
-                        <text x={place.x + 12} y={place.y - 2} fill="#f4f1e7" fontSize="11">{place.name}</text>
-                        <text x={place.x + 12} y={place.y + 13} fill="#d4af37" fontSize="10">{amount}</text>
-                      </g>
-                    );
-                  })}
-                </svg>
-              </div>
-              <p className="text-[10px] text-zinc-500">Mapa orientativo. Seleccioná una localidad para consultar la tarifa exacta.</p>
+              <ShippingZonesMap
+                zones={zones}
+                selectedZoneId={selectedZoneId}
+                onSelectZone={chooseZone}
+              />
+              <p className="text-[10px] text-zinc-500">
+                Mapa vial de OpenStreetMap. Acercá o alejá con los controles; tocá un marcador para elegir la localidad y ver su tarifa.
+              </p>
+              {zones.some((zone) => typeof zone.latitude !== 'number' || typeof zone.longitude !== 'number') && (
+                <p className="text-[10px] text-amber-300/80">
+                  Algunas zonas no tienen coordenadas cargadas y por eso no muestran marcador en el mapa.
+                </p>
+              )}
 
+              <input
+                type="search"
+                value={zoneSearch}
+                onChange={(event) => setZoneSearch(event.target.value)}
+                placeholder="Buscar localidad o municipio..."
+                aria-label="Buscar localidad o municipio"
+                className="w-full rounded-lg border border-white/10 bg-obsidian-950 px-3 py-2 text-xs text-white outline-none focus:border-gold-500"
+              />
               <div className="grid max-h-60 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
-                {zones.map((zone) => (
+                {visibleZones.map((zone) => (
                   <button
                     key={zone.id}
                     type="button"
@@ -416,7 +420,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                         : 'border-white/10 bg-obsidian-950 hover:border-gold-500/40'
                     }`}
                   >
-                    <span className="block truncate text-[11px] text-zinc-200">{zone.name}</span>
+                    <span className="block truncate text-[11px] text-zinc-200">{getShippingZoneLabel(zone)}</span>
                     <span className="mt-0.5 block text-xs font-semibold text-gold-300">
                       {typeof zone.price === 'number' ? formatARS(zone.price) : 'A configurar'}
                     </span>
@@ -425,7 +429,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
               </div>
               {selectedZone && typeof selectedZone.price !== 'number' && (
                 <p className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-[11px] text-amber-200">
-                  La tarifa de {selectedZone.name} todavía no está cargada. Podés elegir retiro en el local o consultar por WhatsApp.
+                  La tarifa de {getShippingZoneLabel(selectedZone)} todavía no está cargada. Podés elegir retiro en el local o consultar por WhatsApp.
                 </p>
               )}
             </section>
@@ -456,7 +460,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
                       )}
                       <div>
                         <p className="text-sm font-semibold text-white">
-                          {quote.type === 'pilot' ? `Envío por piloto · ${selectedZone?.name}` : 'Retiro en el local · Monte Grande'}
+                          {quote.type === 'pilot' ? `Envío por piloto · ${selectedZone ? getShippingZoneLabel(selectedZone) : ''}` : 'Retiro en el local · Monte Grande'}
                         </p>
                         <p className="text-[11px] text-zinc-400">
                           {quote.type === 'pilot' ? 'Tarifa fija por localidad' : 'Sin cargo'}
@@ -517,7 +521,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
               </div>
               <div className="mt-1.5 flex justify-between text-zinc-400">
                 <span>
-                  {selectedShipping === 'pilot' ? `Envío por piloto (${selectedZone?.name})` : 'Retiro en el local'}
+                  {selectedShipping === 'pilot' && selectedZone ? `Envío por piloto (${getShippingZoneLabel(selectedZone)})` : 'Retiro en el local'}
                 </span>
                 <span>{formatARS(shippingCost)}</span>
               </div>
@@ -642,7 +646,7 @@ export function CheckoutClient({ settings }: { settings: StoreSettings }) {
               Envío seleccionado:{' '}
               {createdOrder.shipping_type === 'pickup'
                 ? 'Retiro en el local de Monte Grande'
-                : `Envío por piloto a ${selectedZone?.name || 'tu localidad'}`}
+                : `Envío por piloto a ${selectedZone ? getShippingZoneLabel(selectedZone) : 'tu localidad'}`}
               . En breve verificaremos tu transferencia y recibirás la confirmación.
             </p>
 

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/server';
 import { sendPushToAllSubscribers } from '@/lib/push';
 import { formatARS } from '@/lib/format';
-import { DEFAULT_SHIPPING_ZONES } from '@/lib/shipping-zones';
+import { getShippingZoneLabel, mergeShippingZones } from '@/lib/shipping-zones';
 
 export async function POST(req: Request) {
   try {
@@ -58,9 +58,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'No se pudieron validar las tarifas de envío.' }, { status: 500 });
     }
 
-    const zones = Array.isArray(settings?.shipping_zones) && settings.shipping_zones.length
-      ? settings.shipping_zones
-      : DEFAULT_SHIPPING_ZONES;
+    const zones = mergeShippingZones(settings?.shipping_zones || []);
     const zone = zones.find((item: { id: string }) => item.id === shipping_zone_id);
     if (!zone) {
       return NextResponse.json({ error: 'La zona seleccionada ya no está disponible.' }, { status: 400 });
@@ -91,11 +89,13 @@ export async function POST(req: Request) {
         address_number,
         address_floor_apt: address_floor_apt || '',
         city: zone.name,
-        province: zone.name === 'CABA' ? 'Ciudad Autónoma de Buenos Aires' : 'Buenos Aires',
+        province: zone.municipality === 'CABA' || zone.name === 'CABA'
+          ? 'Ciudad Autónoma de Buenos Aires'
+          : 'Buenos Aires',
         postal_code: postal_code || '',
         shipping_type,
         shipping_zone_id: zone.id,
-        shipping_zone_name: zone.name,
+        shipping_zone_name: getShippingZoneLabel(zone),
         shipping_cost: shippingCost,
         subtotal: safeSubtotal,
         total_amount: safeSubtotal + shippingCost,

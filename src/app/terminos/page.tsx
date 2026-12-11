@@ -51,7 +51,7 @@ export default function TerminosPage() {
             <section>
               <h2 className="font-serif text-lg font-semibold text-gold-300">4. Envíos y retiros</h2>
               <p className="mt-1.5 text-xs sm:text-sm">
-                Los envíos se realizan mediante piloto en las localidades de Gran Buenos Aires y CABA que aparecen en el checkout. El costo es fijo por localidad y se informa antes de confirmar la compra; si una tarifa aún no está publicada, no se ofrecerá el envío pago a esa zona. La fecha y franja horaria se coordinan con el cliente y pueden variar por disponibilidad o causas ajenas a la tienda. También se ofrece retiro sin cargo en Av. Luis Vernet 3860, Monte Grande, coordinando previamente.
+                Los envíos se realizan mediante piloto en CABA y los 40 municipios del AMBA que aparecen en el checkout. El costo es fijo por localidad y se informa antes de confirmar la compra; si una tarifa aún no está publicada, no se ofrecerá el envío pago a esa zona. La fecha y franja horaria se coordinan con el cliente y pueden variar por disponibilidad o causas ajenas a la tienda. También se ofrece retiro sin cargo en Av. Luis Vernet 3860, Monte Grande, coordinando previamente.
               </p>
             </section>
 

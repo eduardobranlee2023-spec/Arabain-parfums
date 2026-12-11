@@ -28,6 +28,9 @@ export interface ShippingZone {
   id: string;
   name: string;
   price: number | null;
+  municipality?: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface StoreSettings {
@@ -78,6 +81,8 @@ export interface Order {
   province: string;
   postal_code: string;
   shipping_type: ShippingType;
+  shipping_zone_id?: string | null;
+  shipping_zone_name?: string | null;
   shipping_cost: number;
   subtotal: number;
   total_amount: number;

@@ -37,11 +37,30 @@ export async function PATCH(req: Request) {
     const id = typeof zone?.id === 'string' ? zone.id.trim() : '';
     const name = typeof zone?.name === 'string' ? zone.name.trim() : '';
     const price = zone?.price === '' || zone?.price === null ? null : Number(zone?.price);
-    if (!id || !name || zoneIds.has(id) || (price !== null && (!Number.isFinite(price) || price < 0))) {
+    const latitude = zone?.latitude === '' || zone?.latitude === null || zone?.latitude === undefined
+      ? null
+      : Number(zone.latitude);
+    const longitude = zone?.longitude === '' || zone?.longitude === null || zone?.longitude === undefined
+      ? null
+      : Number(zone.longitude);
+    const invalidCoordinates =
+      (latitude === null) !== (longitude === null) ||
+      (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90)) ||
+      (longitude !== null && (!Number.isFinite(longitude) || longitude < -180 || longitude > 180));
+    if (
+      !id ||
+      !name ||
+      zoneIds.has(id) ||
+      (price !== null && (!Number.isFinite(price) || price < 0)) ||
+      invalidCoordinates
+    ) {
       return NextResponse.json({ error: 'Revisá los nombres y precios de las zonas de envío.' }, { status: 400 });
     }
     zoneIds.add(id);
-    shippingZones.push({ id, name, price });
+    const municipality = typeof zone?.municipality === 'string' && zone.municipality.trim()
+      ? zone.municipality.trim()
+      : null;
+    shippingZones.push({ id, name, price, municipality, latitude, longitude });
   }
 
   const supabase = createServiceClient();

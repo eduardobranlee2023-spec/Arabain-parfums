@@ -1,0 +1,3034 @@
+[
+  {
+    "id": "adrogue",
+    "name": "Adrogué",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.7973727,
+    "longitude": -58.3884529
+  },
+  {
+    "id": "almirante-brown",
+    "name": "Almirante Brown",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.7980138,
+    "longitude": -58.3843296
+  },
+  {
+    "id": "burzaco",
+    "name": "Burzaco",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.8281717,
+    "longitude": -58.3910339
+  },
+  {
+    "id": "claypole",
+    "name": "Claypole",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.7975589,
+    "longitude": -58.3352044
+  },
+  {
+    "id": "don-orione",
+    "name": "Don Orione",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.8192915,
+    "longitude": -58.3418543
+  },
+  {
+    "id": "glew",
+    "name": "Glew",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.8883363,
+    "longitude": -58.3827875
+  },
+  {
+    "id": "jose-marmol",
+    "name": "José Mármol",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.7863166,
+    "longitude": -58.3698423
+  },
+  {
+    "id": "longchamps",
+    "name": "Longchamps",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.8607298,
+    "longitude": -58.3891849
+  },
+  {
+    "id": "malvinas-argentinas--almirante-brown",
+    "name": "Malvinas Argentinas",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.818755,
+    "longitude": -58.4233878
+  },
+  {
+    "id": "ministro-rivadavia",
+    "name": "Ministro Rivadavia",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.8440207,
+    "longitude": -58.3627535
+  },
+  {
+    "id": "rafael-calzada",
+    "name": "Rafael Calzada",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.7973596,
+    "longitude": -58.3616712
+  },
+  {
+    "id": "san-francisco-solano",
+    "name": "San Francisco Solano",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.7856526,
+    "longitude": -58.319568
+  },
+  {
+    "id": "san-jose",
+    "name": "San José",
+    "municipality": "Almirante Brown",
+    "price": null,
+    "latitude": -34.7636324,
+    "longitude": -58.3433915
+  },
+  {
+    "id": "area-reserva-cinturon-ecologico",
+    "name": "Área Reserva Cinturón Ecológico",
+    "municipality": "Avellaneda",
+    "price": null,
+    "latitude": -34.6844598,
+    "longitude": -58.3077371
+  },
+  {
+    "id": "avellaneda",
+    "name": "Avellaneda",
+    "municipality": "Avellaneda",
+    "price": null,
+    "latitude": -34.663262,
+    "longitude": -58.3639521
+  },
+  {
+    "id": "crucesita",
+    "name": "Crucesita",
+    "municipality": "Avellaneda",
+    "price": null,
+    "latitude": -34.6679919,
+    "longitude": -58.3571256
+  },
+  {
+    "id": "dock-sud",
+    "name": "Dock Sud",
+    "municipality": "Avellaneda",
+    "price": null,
+    "latitude": -34.6501342,
+    "longitude": -58.3449023
+  },
+  {
+    "id": "gerli--avellaneda",
+    "name": "Gerli",
+    "municipality": "Avellaneda",
+    "price": null,
+    "latitude": -34.6837731,
+    "longitude": -58.3744415
+  },
+  {
+    "id": "pineyro",
+    "name": "Piñeyro",
+    "municipality": "Avellaneda",
+    "price": null,
+    "latitude": -34.6680837,
+    "longitude": -58.3877465
+  },
+  {
+    "id": "sarandi",
+    "name": "Sarandí",
+    "municipality": "Avellaneda",
+    "price": null,
+    "latitude": -34.6817961,
+    "longitude": -58.3463108
+  },
+  {
+    "id": "villa-dominico",
+    "name": "Villa Domínico",
+    "municipality": "Avellaneda",
+    "price": null,
+    "latitude": -34.6945766,
+    "longitude": -58.3304565
+  },
+  {
+    "id": "wilde",
+    "name": "Wilde",
+    "municipality": "Avellaneda",
+    "price": null,
+    "latitude": -34.7040788,
+    "longitude": -58.3172095
+  },
+  {
+    "id": "berazategui",
+    "name": "Berazategui",
+    "municipality": "Berazategui",
+    "price": null,
+    "latitude": -34.7664037,
+    "longitude": -58.2191562
+  },
+  {
+    "id": "berazategui-oeste",
+    "name": "Berazategui Oeste",
+    "municipality": "Berazategui",
+    "price": null,
+    "latitude": -34.7770034,
+    "longitude": -58.2388865
+  },
+  {
+    "id": "carlos-tomas-sourigues",
+    "name": "Carlos Tomás Sourigues",
+    "municipality": "Berazategui",
+    "price": null,
+    "latitude": -34.8062524,
+    "longitude": -58.2153885
+  },
+  {
+    "id": "el-pato",
+    "name": "El Pato",
+    "municipality": "Berazategui",
+    "price": null,
+    "latitude": -34.8848301,
+    "longitude": -58.1738517
+  },
+  {
+    "id": "guillermo-enrique-hudson",
+    "name": "Guillermo Enrique Hudson",
+    "municipality": "Berazategui",
+    "price": null,
+    "latitude": -34.7918465,
+    "longitude": -58.151619
+  },
+  {
+    "id": "juan-maria-gutierrez",
+    "name": "Juan María Gutiérrez",
+    "municipality": "Berazategui",
+    "price": null,
+    "latitude": -34.8339094,
+    "longitude": -58.1838077
+  },
+  {
+    "id": "pereyra",
+    "name": "Pereyra",
+    "municipality": "Berazategui",
+    "price": null,
+    "latitude": -34.8361791,
+    "longitude": -58.0942893
+  },
+  {
+    "id": "platanos",
+    "name": "Plátanos",
+    "municipality": "Berazategui",
+    "price": null,
+    "latitude": -34.7818076,
+    "longitude": -58.1701856
+  },
+  {
+    "id": "ranelagh",
+    "name": "Ranelagh",
+    "municipality": "Berazategui",
+    "price": null,
+    "latitude": -34.7877872,
+    "longitude": -58.2031854
+  },
+  {
+    "id": "villa-espana",
+    "name": "Villa España",
+    "municipality": "Berazategui",
+    "price": null,
+    "latitude": -34.7754719,
+    "longitude": -58.1994416
+  },
+  {
+    "id": "barrio-banco-provincia",
+    "name": "Barrio Banco Provincia",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.874295,
+    "longitude": -57.8547261
+  },
+  {
+    "id": "barrio-el-carmen-este",
+    "name": "Barrio El Carmen Este",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.9302812,
+    "longitude": -57.885311
+  },
+  {
+    "id": "barrio-universitario",
+    "name": "Barrio Universitario",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.9023475,
+    "longitude": -57.9248291
+  },
+  {
+    "id": "berisso",
+    "name": "Berisso",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.8688772,
+    "longitude": -57.8859866
+  },
+  {
+    "id": "los-talas",
+    "name": "Los Talas",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.9110238,
+    "longitude": -57.7842688
+  },
+  {
+    "id": "villa-arguello",
+    "name": "Villa Argüello",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.9069332,
+    "longitude": -57.9163482
+  },
+  {
+    "id": "villa-dolores",
+    "name": "Villa Dolores",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.8787306,
+    "longitude": -57.8673761
+  },
+  {
+    "id": "villa-independencia",
+    "name": "Villa Independencia",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.882168,
+    "longitude": -57.8595092
+  },
+  {
+    "id": "villa-nueva",
+    "name": "Villa Nueva",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.895272,
+    "longitude": -57.9074962
+  },
+  {
+    "id": "villa-portena",
+    "name": "Villa Porteña",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.887155,
+    "longitude": -57.8980863
+  },
+  {
+    "id": "villa-progreso",
+    "name": "Villa Progreso",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.9240533,
+    "longitude": -57.8998852
+  },
+  {
+    "id": "villa-san-carlos",
+    "name": "Villa San Carlos",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.8769714,
+    "longitude": -57.8743971
+  },
+  {
+    "id": "villa-zula",
+    "name": "Villa Zula",
+    "municipality": "Berisso",
+    "price": null,
+    "latitude": -34.8829756,
+    "longitude": -57.8447163
+  },
+  {
+    "id": "altamirano",
+    "name": "Altamirano",
+    "municipality": "Brandsen",
+    "price": null,
+    "latitude": -35.3610018,
+    "longitude": -58.1511581
+  },
+  {
+    "id": "barrio-las-golondrinas",
+    "name": "Barrio Las Golondrinas",
+    "municipality": "Brandsen",
+    "price": null,
+    "latitude": -35.0011083,
+    "longitude": -58.1305479
+  },
+  {
+    "id": "barrio-los-bosquecitos",
+    "name": "Barrio Los Bosquecitos",
+    "municipality": "Brandsen",
+    "price": null,
+    "latitude": -35.1037754,
+    "longitude": -58.1848687
+  },
+  {
+    "id": "barrio-parque-las-acacias",
+    "name": "Barrio Parque Las Acacias",
+    "municipality": "Brandsen",
+    "price": null,
+    "latitude": -35.0985809,
+    "longitude": -58.2772548
+  },
+  {
+    "id": "coronel-brandsen",
+    "name": "Coronel Brandsen",
+    "municipality": "Brandsen",
+    "price": null,
+    "latitude": -35.1679594,
+    "longitude": -58.2373302
+  },
+  {
+    "id": "gomez",
+    "name": "Gómez",
+    "municipality": "Brandsen",
+    "price": null,
+    "latitude": -35.0675425,
+    "longitude": -58.1660395
+  },
+  {
+    "id": "jeppener",
+    "name": "Jeppener",
+    "municipality": "Brandsen",
+    "price": null,
+    "latitude": -35.2777031,
+    "longitude": -58.1981446
+  },
+  {
+    "id": "oliden",
+    "name": "Oliden",
+    "municipality": "Brandsen",
+    "price": null,
+    "latitude": -35.1844808,
+    "longitude": -57.9490754
+  },
+  {
+    "id": "samborombon",
+    "name": "Samborombón",
+    "municipality": "Brandsen",
+    "price": null,
+    "latitude": -35.2194022,
+    "longitude": -58.280992
+  },
+  {
+    "id": "agronomia",
+    "name": "Agronomía",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5923093,
+    "longitude": -58.4896815
+  },
+  {
+    "id": "almagro",
+    "name": "Almagro",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6057834,
+    "longitude": -58.4191011
+  },
+  {
+    "id": "balvanera",
+    "name": "Balvanera",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.608787,
+    "longitude": -58.4017843
+  },
+  {
+    "id": "barracas",
+    "name": "Barracas",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6375239,
+    "longitude": -58.3743917
+  },
+  {
+    "id": "belgrano",
+    "name": "Belgrano",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5620726,
+    "longitude": -58.4565546
+  },
+  {
+    "id": "boca",
+    "name": "Boca",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6321267,
+    "longitude": -58.3607705
+  },
+  {
+    "id": "boedo",
+    "name": "Boedo",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.625579,
+    "longitude": -58.4160861
+  },
+  {
+    "id": "caballito",
+    "name": "Caballito",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6162747,
+    "longitude": -58.4405513
+  },
+  {
+    "id": "chacarita",
+    "name": "Chacarita",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.585265,
+    "longitude": -58.4539549
+  },
+  {
+    "id": "ciudad-de-buenos-aires",
+    "name": "Ciudad de Buenos Aires",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6084164,
+    "longitude": -58.3721347
+  },
+  {
+    "id": "coghlan",
+    "name": "Coghlan",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5589246,
+    "longitude": -58.4743752
+  },
+  {
+    "id": "colegiales",
+    "name": "Colegiales",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5758229,
+    "longitude": -58.448619
+  },
+  {
+    "id": "constitucion",
+    "name": "Constitución",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6268217,
+    "longitude": -58.3871881
+  },
+  {
+    "id": "flores",
+    "name": "Flores",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6285342,
+    "longitude": -58.4636862
+  },
+  {
+    "id": "floresta",
+    "name": "Floresta",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6300443,
+    "longitude": -58.4825194
+  },
+  {
+    "id": "liniers",
+    "name": "Liniers",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6387096,
+    "longitude": -58.5212395
+  },
+  {
+    "id": "mataderos",
+    "name": "Mataderos",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6601137,
+    "longitude": -58.5029336
+  },
+  {
+    "id": "monserrat",
+    "name": "Monserrat",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6132232,
+    "longitude": -58.383058
+  },
+  {
+    "id": "monte-castro",
+    "name": "Monte Castro",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6198611,
+    "longitude": -58.5059763
+  },
+  {
+    "id": "nueva-pompeya",
+    "name": "Nueva Pompeya",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6520569,
+    "longitude": -58.4159985
+  },
+  {
+    "id": "nunez",
+    "name": "Nuñez",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5488071,
+    "longitude": -58.4632285
+  },
+  {
+    "id": "palermo",
+    "name": "Palermo",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5812372,
+    "longitude": -58.4210152
+  },
+  {
+    "id": "parque-avellaneda",
+    "name": "Parque Avellaneda",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6474471,
+    "longitude": -58.4840287
+  },
+  {
+    "id": "parque-chacabuco",
+    "name": "Parque Chacabuco",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6352767,
+    "longitude": -58.4390281
+  },
+  {
+    "id": "parque-chas",
+    "name": "Parque Chas",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5825457,
+    "longitude": -58.4792291
+  },
+  {
+    "id": "parque-patricios",
+    "name": "Parque Patricios",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6372816,
+    "longitude": -58.4053957
+  },
+  {
+    "id": "paternal",
+    "name": "Paternal",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5988714,
+    "longitude": -58.4664535
+  },
+  {
+    "id": "puerto-madero",
+    "name": "Puerto Madero",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6078186,
+    "longitude": -58.3623031
+  },
+  {
+    "id": "recoleta",
+    "name": "Recoleta",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5880439,
+    "longitude": -58.3971817
+  },
+  {
+    "id": "retiro",
+    "name": "Retiro",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5946029,
+    "longitude": -58.3756603
+  },
+  {
+    "id": "saavedra",
+    "name": "Saavedra",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5548979,
+    "longitude": -58.4863271
+  },
+  {
+    "id": "san-cristobal",
+    "name": "San Cristóbal",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6237839,
+    "longitude": -58.4021225
+  },
+  {
+    "id": "san-nicolas",
+    "name": "San Nicolás",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.60377,
+    "longitude": -58.3815971
+  },
+  {
+    "id": "san-telmo",
+    "name": "San Telmo",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6205417,
+    "longitude": -58.3717119
+  },
+  {
+    "id": "velez-sarsfield",
+    "name": "Vélez Sarsfield",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6314718,
+    "longitude": -58.4923733
+  },
+  {
+    "id": "versalles",
+    "name": "Versalles",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6300269,
+    "longitude": -58.5239311
+  },
+  {
+    "id": "villa-crespo",
+    "name": "Villa Crespo",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5998762,
+    "longitude": -58.4388146
+  },
+  {
+    "id": "villa-del-parque",
+    "name": "Villa del Parque",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6056584,
+    "longitude": -58.4925855
+  },
+  {
+    "id": "villa-devoto",
+    "name": "Villa Devoto",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5993316,
+    "longitude": -58.5122227
+  },
+  {
+    "id": "villa-general-mitre",
+    "name": "Villa General Mitre",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6104793,
+    "longitude": -58.4676091
+  },
+  {
+    "id": "villa-lugano",
+    "name": "Villa Lugano",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6757351,
+    "longitude": -58.4751123
+  },
+  {
+    "id": "villa-luro",
+    "name": "Villa Luro",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6389292,
+    "longitude": -58.5007772
+  },
+  {
+    "id": "villa-ortuzar",
+    "name": "Villa Ortúzar",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5786713,
+    "longitude": -58.469482
+  },
+  {
+    "id": "villa-pueyrredon",
+    "name": "Villa Pueyrredón",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5845247,
+    "longitude": -58.5018362
+  },
+  {
+    "id": "villa-real",
+    "name": "Villa Real",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6206205,
+    "longitude": -58.5268682
+  },
+  {
+    "id": "villa-riachuelo",
+    "name": "Villa Riachuelo",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6935522,
+    "longitude": -58.4689385
+  },
+  {
+    "id": "villa-santa-rita",
+    "name": "Villa Santa Rita",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6154082,
+    "longitude": -58.4836632
+  },
+  {
+    "id": "villa-soldati",
+    "name": "Villa Soldati",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6638875,
+    "longitude": -58.4445372
+  },
+  {
+    "id": "villa-urquiza",
+    "name": "Villa Urquiza",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.5720618,
+    "longitude": -58.4892575
+  },
+  {
+    "id": "barrio-los-pioneros-barrio-tavella",
+    "name": "Barrio Los Pioneros (Barrio Tavella)",
+    "municipality": "Campana",
+    "price": null,
+    "latitude": -34.2525242,
+    "longitude": -58.9597435
+  },
+  {
+    "id": "los-cardales",
+    "name": "Los Cardales",
+    "municipality": "Campana",
+    "price": null,
+    "latitude": -34.3137796,
+    "longitude": -58.9847899
+  },
+  {
+    "id": "alejandro-petion",
+    "name": "Alejandro Petión",
+    "municipality": "Cañuelas",
+    "price": null,
+    "latitude": -34.9776114,
+    "longitude": -58.6745509
+  },
+  {
+    "id": "barrio-el-taladro",
+    "name": "Barrio El Taladro",
+    "municipality": "Cañuelas",
+    "price": null,
+    "latitude": -35.0714515,
+    "longitude": -58.8653096
+  },
+  {
+    "id": "canuelas",
+    "name": "Cañuelas",
+    "municipality": "Cañuelas",
+    "price": null,
+    "latitude": -35.0538388,
+    "longitude": -58.7619912
+  },
+  {
+    "id": "gobernador-udaondo",
+    "name": "Gobernador Udaondo",
+    "municipality": "Cañuelas",
+    "price": null,
+    "latitude": -35.3026727,
+    "longitude": -58.5959794
+  },
+  {
+    "id": "santa-rosa",
+    "name": "Santa Rosa",
+    "municipality": "Cañuelas",
+    "price": null,
+    "latitude": -34.9608454,
+    "longitude": -58.7287625
+  },
+  {
+    "id": "uribelarrea",
+    "name": "Uribelarrea",
+    "municipality": "Cañuelas",
+    "price": null,
+    "latitude": -35.1238305,
+    "longitude": -58.8920364
+  },
+  {
+    "id": "vicente-casares",
+    "name": "Vicente Casares",
+    "municipality": "Cañuelas",
+    "price": null,
+    "latitude": -34.9655363,
+    "longitude": -58.6518408
+  },
+  {
+    "id": "dique-n-1",
+    "name": "Dique N° 1",
+    "municipality": "Ensenada",
+    "price": null,
+    "latitude": -34.8947878,
+    "longitude": -57.9342673
+  },
+  {
+    "id": "ensenada",
+    "name": "Ensenada",
+    "municipality": "Ensenada",
+    "price": null,
+    "latitude": -34.8599625,
+    "longitude": -57.9083108
+  },
+  {
+    "id": "isla-santiago",
+    "name": "Isla Santiago",
+    "municipality": "Ensenada",
+    "price": null,
+    "latitude": -34.8455198,
+    "longitude": -57.8947826
+  },
+  {
+    "id": "punta-lara",
+    "name": "Punta Lara",
+    "municipality": "Ensenada",
+    "price": null,
+    "latitude": -34.809816,
+    "longitude": -57.9837987
+  },
+  {
+    "id": "villa-catela",
+    "name": "Villa Catela",
+    "municipality": "Ensenada",
+    "price": null,
+    "latitude": -34.8871864,
+    "longitude": -57.9484238
+  },
+  {
+    "id": "belen-de-escobar",
+    "name": "Belén de Escobar",
+    "municipality": "Escobar",
+    "price": null,
+    "latitude": -34.3454707,
+    "longitude": -58.7928104
+  },
+  {
+    "id": "el-cazador",
+    "name": "El Cazador",
+    "municipality": "Escobar",
+    "price": null,
+    "latitude": -34.311523,
+    "longitude": -58.764346
+  },
+  {
+    "id": "escobar",
+    "name": "Escobar",
+    "municipality": "Escobar",
+    "price": null,
+    "latitude": -34.3460457,
+    "longitude": -58.7944155
+  },
+  {
+    "id": "garin",
+    "name": "Garín",
+    "municipality": "Escobar",
+    "price": null,
+    "latitude": -34.4230339,
+    "longitude": -58.7394613
+  },
+  {
+    "id": "ingeniero-maschwitz",
+    "name": "Ingeniero Maschwitz",
+    "municipality": "Escobar",
+    "price": null,
+    "latitude": -34.3892351,
+    "longitude": -58.7378666
+  },
+  {
+    "id": "loma-verde",
+    "name": "Loma Verde",
+    "municipality": "Escobar",
+    "price": null,
+    "latitude": -34.330701,
+    "longitude": -58.845808
+  },
+  {
+    "id": "maquinista-f-savio-este",
+    "name": "Maquinista F. Savio Este",
+    "municipality": "Escobar",
+    "price": null,
+    "latitude": -34.4006498,
+    "longitude": -58.7762915
+  },
+  {
+    "id": "matheu",
+    "name": "Matheu",
+    "municipality": "Escobar",
+    "price": null,
+    "latitude": -34.3852451,
+    "longitude": -58.8278056
+  },
+  {
+    "id": "9-de-abril",
+    "name": "9 de Abril",
+    "municipality": "Esteban Echeverría",
+    "price": null,
+    "latitude": -34.7627879,
+    "longitude": -58.487548
+  },
+  {
+    "id": "canning",
+    "name": "Canning",
+    "municipality": "Esteban Echeverría",
+    "price": null,
+    "latitude": -34.8570184,
+    "longitude": -58.4979072
+  },
+  {
+    "id": "el-jaguel",
+    "name": "El Jagüel",
+    "municipality": "Esteban Echeverría",
+    "price": null,
+    "latitude": -34.8308533,
+    "longitude": -58.4948837
+  },
+  {
+    "id": "esteban-echeverria",
+    "name": "Esteban Echeverría",
+    "municipality": "Esteban Echeverría",
+    "price": null,
+    "latitude": -34.8193895,
+    "longitude": -58.4659119
+  },
+  {
+    "id": "luis-guillon",
+    "name": "Luis Guillón",
+    "municipality": "Esteban Echeverría",
+    "price": null,
+    "latitude": -34.8026416,
+    "longitude": -58.4506754
+  },
+  {
+    "id": "monte-grande",
+    "name": "Monte Grande",
+    "municipality": "Esteban Echeverría",
+    "price": null,
+    "latitude": -34.8163558,
+    "longitude": -58.4682642
+  },
+  {
+    "id": "arroyo-de-la-cruz",
+    "name": "Arroyo de la Cruz",
+    "municipality": "Exaltación de la Cruz",
+    "price": null,
+    "latitude": -34.3302149,
+    "longitude": -59.1139731
+  },
+  {
+    "id": "el-remanso",
+    "name": "El Remanso",
+    "municipality": "Exaltación de la Cruz",
+    "price": null,
+    "latitude": -34.3897717,
+    "longitude": -59.0807783
+  },
+  {
+    "id": "parada-orlando",
+    "name": "Parada Orlando",
+    "municipality": "Exaltación de la Cruz",
+    "price": null,
+    "latitude": -34.32651,
+    "longitude": -59.0767486
+  },
+  {
+    "id": "parada-robles",
+    "name": "Parada Robles",
+    "municipality": "Exaltación de la Cruz",
+    "price": null,
+    "latitude": -34.3718923,
+    "longitude": -59.1246838
+  },
+  {
+    "id": "parada-robles-pavon",
+    "name": "Parada Robles - Pavón",
+    "municipality": "Exaltación de la Cruz",
+    "price": null,
+    "latitude": -34.3750875,
+    "longitude": -59.1232039
+  },
+  {
+    "id": "pavon",
+    "name": "Pavón",
+    "municipality": "Exaltación de la Cruz",
+    "price": null,
+    "latitude": -34.3931799,
+    "longitude": -59.034704
+  },
+  {
+    "id": "aeropuerto-internacional-ezeiza",
+    "name": "Aeropuerto Internacional Ezeiza",
+    "municipality": "Ezeiza",
+    "price": null,
+    "latitude": -34.7925035,
+    "longitude": -58.5246396
+  },
+  {
+    "id": "canning--ezeiza",
+    "name": "Canning",
+    "municipality": "Ezeiza",
+    "price": null,
+    "latitude": -34.877394,
+    "longitude": -58.5075327
+  },
+  {
+    "id": "carlos-spegazzini",
+    "name": "Carlos Spegazzini",
+    "municipality": "Ezeiza",
+    "price": null,
+    "latitude": -34.9117467,
+    "longitude": -58.5921665
+  },
+  {
+    "id": "ezeiza",
+    "name": "Ezeiza",
+    "municipality": "Ezeiza",
+    "price": null,
+    "latitude": -34.854394,
+    "longitude": -58.5247578
+  },
+  {
+    "id": "jose-maria-ezeiza",
+    "name": "José María Ezeiza",
+    "municipality": "Ezeiza",
+    "price": null,
+    "latitude": -34.8527622,
+    "longitude": -58.5232011
+  },
+  {
+    "id": "la-union",
+    "name": "La Unión",
+    "municipality": "Ezeiza",
+    "price": null,
+    "latitude": -34.8755664,
+    "longitude": -58.5419814
+  },
+  {
+    "id": "tristan-suarez",
+    "name": "Tristán Suárez",
+    "municipality": "Ezeiza",
+    "price": null,
+    "latitude": -34.8909592,
+    "longitude": -58.5665544
+  },
+  {
+    "id": "bosques",
+    "name": "Bosques",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.8166106,
+    "longitude": -58.231314
+  },
+  {
+    "id": "el-tropezon",
+    "name": "El Tropezón",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.9465244,
+    "longitude": -58.2672748
+  },
+  {
+    "id": "estanislao-severo-zeballos",
+    "name": "Estanislao Severo Zeballos",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.8141799,
+    "longitude": -58.2412181
+  },
+  {
+    "id": "florencio-varela",
+    "name": "Florencio Varela",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.8044368,
+    "longitude": -58.2792528
+  },
+  {
+    "id": "gobernador-julio-a-costa",
+    "name": "Gobernador Julio A. Costa",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.8075484,
+    "longitude": -58.3038511
+  },
+  {
+    "id": "ingeniero-juan-allan",
+    "name": "Ingeniero Juan Allan",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.8666835,
+    "longitude": -58.1985574
+  },
+  {
+    "id": "la-capilla",
+    "name": "La Capilla",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.925692,
+    "longitude": -58.2646975
+  },
+  {
+    "id": "san-juan-bautista",
+    "name": "San Juan Bautista",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.8089858,
+    "longitude": -58.27615
+  },
+  {
+    "id": "villa-brown",
+    "name": "Villa Brown",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.8712963,
+    "longitude": -58.2754945
+  },
+  {
+    "id": "villa-san-luis",
+    "name": "Villa San Luis",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.8573772,
+    "longitude": -58.2738131
+  },
+  {
+    "id": "villa-santa-rosa",
+    "name": "Villa Santa Rosa",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.837064,
+    "longitude": -58.2821796
+  },
+  {
+    "id": "villa-vatteone",
+    "name": "Villa Vatteone",
+    "municipality": "Florencio Varela",
+    "price": null,
+    "latitude": -34.8269738,
+    "longitude": -58.2714023
+  },
+  {
+    "id": "general-hornos",
+    "name": "General Hornos",
+    "municipality": "General Las Heras",
+    "price": null,
+    "latitude": -34.8923156,
+    "longitude": -58.9184657
+  },
+  {
+    "id": "general-las-heras",
+    "name": "General Las Heras",
+    "municipality": "General Las Heras",
+    "price": null,
+    "latitude": -34.9269093,
+    "longitude": -58.946707
+  },
+  {
+    "id": "la-choza",
+    "name": "La Choza",
+    "municipality": "General Las Heras",
+    "price": null,
+    "latitude": -34.7828492,
+    "longitude": -59.1096524
+  },
+  {
+    "id": "plomer",
+    "name": "Plomer",
+    "municipality": "General Las Heras",
+    "price": null,
+    "latitude": -34.7945715,
+    "longitude": -59.0311609
+  },
+  {
+    "id": "barrio-morabo",
+    "name": "Barrio Morabo",
+    "municipality": "General Rodríguez",
+    "price": null,
+    "latitude": -34.5566852,
+    "longitude": -58.938385
+  },
+  {
+    "id": "barrio-ruta-24-kilometro-10",
+    "name": "Barrio Ruta 24 Kilómetro 10",
+    "municipality": "General Rodríguez",
+    "price": null,
+    "latitude": -34.684306,
+    "longitude": -58.9582933
+  },
+  {
+    "id": "country-club-bosque-real",
+    "name": "Country Club Bosque Real",
+    "municipality": "General Rodríguez",
+    "price": null,
+    "latitude": -34.5898473,
+    "longitude": -58.9060068
+  },
+  {
+    "id": "general-rodriguez",
+    "name": "General Rodríguez",
+    "municipality": "General Rodríguez",
+    "price": null,
+    "latitude": -34.6073188,
+    "longitude": -58.9516203
+  },
+  {
+    "id": "barrio-parque-general-san-martin",
+    "name": "Barrio Parque General San Martín",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5656365,
+    "longitude": -58.5861316
+  },
+  {
+    "id": "billinghurst",
+    "name": "Billinghurst",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5752077,
+    "longitude": -58.5747385
+  },
+  {
+    "id": "ciudad-del-libertador-general-san-martin",
+    "name": "Ciudad del Libertador General San Martín",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5792515,
+    "longitude": -58.5391723
+  },
+  {
+    "id": "ciudad-jardin-el-libertador",
+    "name": "Ciudad Jardín El Libertador",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5419681,
+    "longitude": -58.5948397
+  },
+  {
+    "id": "general-san-martin",
+    "name": "General San Martín",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5779101,
+    "longitude": -58.5386565
+  },
+  {
+    "id": "va-maria-irene-de-los-remedios-escalada",
+    "name": "Va.María Irene de los Remedios Escalada",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5649113,
+    "longitude": -58.592619
+  },
+  {
+    "id": "va-marques-alejandro-maria-de-aguado",
+    "name": "Va.Marqués Alejandro María de Aguado",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5563623,
+    "longitude": -58.5388248
+  },
+  {
+    "id": "villa-ayacucho",
+    "name": "Villa Ayacucho",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5895518,
+    "longitude": -58.5533941
+  },
+  {
+    "id": "villa-ballester",
+    "name": "Villa Ballester",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5480835,
+    "longitude": -58.5570845
+  },
+  {
+    "id": "villa-bernardo-monteagudo",
+    "name": "Villa Bernardo Monteagudo",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5895329,
+    "longitude": -58.5408713
+  },
+  {
+    "id": "villa-chacabuco",
+    "name": "Villa Chacabuco",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5820147,
+    "longitude": -58.5271719
+  },
+  {
+    "id": "villa-coronel-jose-m-zapiola",
+    "name": "Villa Coronel José M. Zapiola",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5588682,
+    "longitude": -58.5766496
+  },
+  {
+    "id": "villa-general-antonio-j-de-sucre",
+    "name": "Villa General Antonio J. de Sucre",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5459386,
+    "longitude": -58.5687085
+  },
+  {
+    "id": "villa-general-eugenio-necochea",
+    "name": "Villa General Eugenio Necochea",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5124984,
+    "longitude": -58.5798326
+  },
+  {
+    "id": "villa-general-jose-tomas-guido",
+    "name": "Villa General José Tomás Guido",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5526569,
+    "longitude": -58.5671532
+  },
+  {
+    "id": "villa-general-juan-g-las-heras",
+    "name": "Villa General Juan G. Las Heras",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5605404,
+    "longitude": -58.5585408
+  },
+  {
+    "id": "villa-godoy-cruz",
+    "name": "Villa Godoy Cruz",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5427486,
+    "longitude": -58.576523
+  },
+  {
+    "id": "villa-granaderos-de-san-martin",
+    "name": "Villa Granaderos de San Martín",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5510718,
+    "longitude": -58.5288645
+  },
+  {
+    "id": "villa-gregoria-matorras",
+    "name": "Villa Gregoria Matorras",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5380682,
+    "longitude": -58.5490907
+  },
+  {
+    "id": "villa-jose-leon-suarez",
+    "name": "Villa José León Suárez",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5309953,
+    "longitude": -58.5763111
+  },
+  {
+    "id": "villa-juan-martin-de-pueyrredon",
+    "name": "Villa Juan Martín de Pueyrredón",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5720673,
+    "longitude": -58.5623375
+  },
+  {
+    "id": "villa-libertad",
+    "name": "Villa Libertad",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5842784,
+    "longitude": -58.5626118
+  },
+  {
+    "id": "villa-lynch",
+    "name": "Villa Lynch",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5921435,
+    "longitude": -58.5240586
+  },
+  {
+    "id": "villa-maipu",
+    "name": "Villa Maipú",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.568895,
+    "longitude": -58.5244411
+  },
+  {
+    "id": "villa-parque-presidente-figueroa-alcorta",
+    "name": "Villa Parque Presidente Figueroa Alcorta",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5945207,
+    "longitude": -58.5325296
+  },
+  {
+    "id": "villa-parque-san-lorenzo",
+    "name": "Villa Parque San Lorenzo",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5635914,
+    "longitude": -58.5331782
+  },
+  {
+    "id": "villa-san-andres",
+    "name": "Villa San Andrés",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5650741,
+    "longitude": -58.5418709
+  },
+  {
+    "id": "villa-yapeyu",
+    "name": "Villa Yapeyú",
+    "municipality": "General San Martín",
+    "price": null,
+    "latitude": -34.5715031,
+    "longitude": -58.5486255
+  },
+  {
+    "id": "hurlingham",
+    "name": "Hurlingham",
+    "municipality": "Hurlingham",
+    "price": null,
+    "latitude": -34.5898551,
+    "longitude": -58.6374288
+  },
+  {
+    "id": "villa-santos-tesei",
+    "name": "Villa Santos Tesei",
+    "municipality": "Hurlingham",
+    "price": null,
+    "latitude": -34.6199585,
+    "longitude": -58.6401618
+  },
+  {
+    "id": "william-c-morris",
+    "name": "William C. Morris",
+    "municipality": "Hurlingham",
+    "price": null,
+    "latitude": -34.5796983,
+    "longitude": -58.6570782
+  },
+  {
+    "id": "ituzaingo",
+    "name": "Ituzaingó",
+    "municipality": "Ituzaingó",
+    "price": null,
+    "latitude": -34.6603885,
+    "longitude": -58.6661675
+  },
+  {
+    "id": "ituzaingo-centro",
+    "name": "Ituzaingó Centro",
+    "municipality": "Ituzaingó",
+    "price": null,
+    "latitude": -34.6506041,
+    "longitude": -58.671722
+  },
+  {
+    "id": "ituzaingo-sur",
+    "name": "Ituzaingó Sur",
+    "municipality": "Ituzaingó",
+    "price": null,
+    "latitude": -34.663766,
+    "longitude": -58.6654782
+  },
+  {
+    "id": "villa-gobernador-udadondo",
+    "name": "Villa Gobernador Udadondo",
+    "municipality": "Ituzaingó",
+    "price": null,
+    "latitude": -34.6183464,
+    "longitude": -58.6967237
+  },
+  {
+    "id": "del-viso",
+    "name": "Del Viso",
+    "municipality": "José C. Paz",
+    "price": null,
+    "latitude": -34.4760818,
+    "longitude": -58.7993521
+  },
+  {
+    "id": "jose-c-paz",
+    "name": "José C. Paz",
+    "municipality": "José C. Paz",
+    "price": null,
+    "latitude": -34.5224701,
+    "longitude": -58.7536588
+  },
+  {
+    "id": "tortuguitas",
+    "name": "Tortuguitas",
+    "municipality": "José C. Paz",
+    "price": null,
+    "latitude": -34.4882149,
+    "longitude": -58.7782683
+  },
+  {
+    "id": "20-de-junio",
+    "name": "20 de Junio",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.7761539,
+    "longitude": -58.7295673
+  },
+  {
+    "id": "aldo-bonzi",
+    "name": "Aldo Bonzi",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.7069837,
+    "longitude": -58.5191686
+  },
+  {
+    "id": "ciudad-evita",
+    "name": "Ciudad Evita",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.7157731,
+    "longitude": -58.5349456
+  },
+  {
+    "id": "gonzalez-catan",
+    "name": "González Catán",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.7730253,
+    "longitude": -58.6440394
+  },
+  {
+    "id": "gregorio-de-laferrere",
+    "name": "Gregorio de Laferrere",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.7469936,
+    "longitude": -58.5892568
+  },
+  {
+    "id": "isidro-casanova",
+    "name": "Isidro Casanova",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.7109703,
+    "longitude": -58.5858084
+  },
+  {
+    "id": "la-matanza",
+    "name": "La Matanza",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.6776067,
+    "longitude": -58.5610082
+  },
+  {
+    "id": "la-tablada",
+    "name": "La Tablada",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.6864623,
+    "longitude": -58.5256461
+  },
+  {
+    "id": "lomas-del-mirador",
+    "name": "Lomas del Mirador",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.6652765,
+    "longitude": -58.5317739
+  },
+  {
+    "id": "rafael-castillo",
+    "name": "Rafael Castillo",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.7090985,
+    "longitude": -58.6256335
+  },
+  {
+    "id": "ramos-mejia",
+    "name": "Ramos Mejía",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.6454993,
+    "longitude": -58.5596657
+  },
+  {
+    "id": "san-justo",
+    "name": "San Justo",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.6811417,
+    "longitude": -58.5637386
+  },
+  {
+    "id": "tapiales",
+    "name": "Tapiales",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.6990522,
+    "longitude": -58.5078575
+  },
+  {
+    "id": "villa-eduardo-madero",
+    "name": "Villa Eduardo Madero",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.6881323,
+    "longitude": -58.4931738
+  },
+  {
+    "id": "villa-luzuriaga",
+    "name": "Villa Luzuriaga",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.6635309,
+    "longitude": -58.5823923
+  },
+  {
+    "id": "virrey-del-pino",
+    "name": "Virrey del Pino",
+    "municipality": "La Matanza",
+    "price": null,
+    "latitude": -34.8376536,
+    "longitude": -58.6469682
+  },
+  {
+    "id": "abasto",
+    "name": "Abasto",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9867591,
+    "longitude": -58.0908657
+  },
+  {
+    "id": "angel-etcheverry",
+    "name": "Ángel Etcheverry",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -35.0244809,
+    "longitude": -58.0781379
+  },
+  {
+    "id": "arana",
+    "name": "Arana",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9996034,
+    "longitude": -57.8924655
+  },
+  {
+    "id": "arturo-segui",
+    "name": "Arturo Seguí",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.8913472,
+    "longitude": -58.1319357
+  },
+  {
+    "id": "barrio-el-carmen-oeste",
+    "name": "Barrio El Carmen Oeste",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.93893,
+    "longitude": -57.8775985
+  },
+  {
+    "id": "barrio-gambier",
+    "name": "Barrio Gambier",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9361065,
+    "longitude": -57.9849314
+  },
+  {
+    "id": "barrio-las-malvinas",
+    "name": "Barrio Las Malvinas",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9343318,
+    "longitude": -58.0017248
+  },
+  {
+    "id": "barrio-las-quintas",
+    "name": "Barrio Las Quintas",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9251183,
+    "longitude": -58.0164733
+  },
+  {
+    "id": "city-bell",
+    "name": "City Bell",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.867474,
+    "longitude": -58.0474228
+  },
+  {
+    "id": "el-retiro",
+    "name": "El Retiro",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.948313,
+    "longitude": -57.994882
+  },
+  {
+    "id": "joaquin-gorina",
+    "name": "Joaquín Gorina",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9054472,
+    "longitude": -58.0436368
+  },
+  {
+    "id": "jose-hernandez",
+    "name": "José Hernández",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.8988595,
+    "longitude": -58.0106355
+  },
+  {
+    "id": "jose-melchor-romero",
+    "name": "José Melchor Romero",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9456752,
+    "longitude": -58.0364808
+  },
+  {
+    "id": "la-cumbre",
+    "name": "La Cumbre",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9233042,
+    "longitude": -58.0033797
+  },
+  {
+    "id": "la-plata",
+    "name": "La Plata",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9184239,
+    "longitude": -57.9512456
+  },
+  {
+    "id": "lisandro-olmos",
+    "name": "Lisandro Olmos",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9990574,
+    "longitude": -58.0486158
+  },
+  {
+    "id": "los-hornos",
+    "name": "Los Hornos",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9593559,
+    "longitude": -57.980734
+  },
+  {
+    "id": "manuel-b-gonnet",
+    "name": "Manuel B. Gonnet",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.8818547,
+    "longitude": -58.0103208
+  },
+  {
+    "id": "ringuelet",
+    "name": "Ringuelet",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.8848037,
+    "longitude": -57.9915077
+  },
+  {
+    "id": "rufino-de-elizalde",
+    "name": "Rufino de Elizalde",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9612546,
+    "longitude": -57.9503822
+  },
+  {
+    "id": "tolosa",
+    "name": "Tolosa",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.8917645,
+    "longitude": -57.9741732
+  },
+  {
+    "id": "transradio",
+    "name": "Transradio",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.8766725,
+    "longitude": -58.0839931
+  },
+  {
+    "id": "villa-elisa",
+    "name": "Villa Elisa",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.8514669,
+    "longitude": -58.0854329
+  },
+  {
+    "id": "villa-elvira",
+    "name": "Villa Elvira",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9394438,
+    "longitude": -57.9208331
+  },
+  {
+    "id": "villa-garibaldi",
+    "name": "Villa Garibaldi",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9989648,
+    "longitude": -57.8583628
+  },
+  {
+    "id": "villa-montoro",
+    "name": "Villa Montoro",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9614361,
+    "longitude": -57.9005708
+  },
+  {
+    "id": "villa-parque-sicardi",
+    "name": "Villa Parque Sicardi",
+    "municipality": "La Plata",
+    "price": null,
+    "latitude": -34.9874909,
+    "longitude": -57.8597523
+  },
+  {
+    "id": "gerli",
+    "name": "Gerli",
+    "municipality": "Lanús",
+    "price": null,
+    "latitude": -34.6908324,
+    "longitude": -58.3819322
+  },
+  {
+    "id": "lanus",
+    "name": "Lanús",
+    "municipality": "Lanús",
+    "price": null,
+    "latitude": -34.7075553,
+    "longitude": -58.3911277
+  },
+  {
+    "id": "lanus-este",
+    "name": "Lanús Este",
+    "municipality": "Lanús",
+    "price": null,
+    "latitude": -34.7141604,
+    "longitude": -58.3743056
+  },
+  {
+    "id": "lanus-oeste",
+    "name": "Lanús Oeste",
+    "municipality": "Lanús",
+    "price": null,
+    "latitude": -34.7037709,
+    "longitude": -58.4005603
+  },
+  {
+    "id": "monte-chingolo",
+    "name": "Monte Chingolo",
+    "municipality": "Lanús",
+    "price": null,
+    "latitude": -34.7295855,
+    "longitude": -58.3542215
+  },
+  {
+    "id": "remedios-de-escalada-de-san-martin",
+    "name": "Remedios de Escalada de San Martín",
+    "municipality": "Lanús",
+    "price": null,
+    "latitude": -34.7259103,
+    "longitude": -58.3967019
+  },
+  {
+    "id": "valentin-alsina",
+    "name": "Valentín Alsina",
+    "municipality": "Lanús",
+    "price": null,
+    "latitude": -34.671414,
+    "longitude": -58.4090486
+  },
+  {
+    "id": "banfield",
+    "name": "Banfield",
+    "municipality": "Lomas de Zamora",
+    "price": null,
+    "latitude": -34.7447138,
+    "longitude": -58.3929263
+  },
+  {
+    "id": "llavallol",
+    "name": "Llavallol",
+    "municipality": "Lomas de Zamora",
+    "price": null,
+    "latitude": -34.7930707,
+    "longitude": -58.4262793
+  },
+  {
+    "id": "lomas-de-zamora",
+    "name": "Lomas de Zamora",
+    "municipality": "Lomas de Zamora",
+    "price": null,
+    "latitude": -34.7584483,
+    "longitude": -58.401093
+  },
+  {
+    "id": "temperley",
+    "name": "Temperley",
+    "municipality": "Lomas de Zamora",
+    "price": null,
+    "latitude": -34.7726022,
+    "longitude": -58.3895955
+  },
+  {
+    "id": "turdera",
+    "name": "Turdera",
+    "municipality": "Lomas de Zamora",
+    "price": null,
+    "latitude": -34.7909862,
+    "longitude": -58.4051947
+  },
+  {
+    "id": "villa-centenario",
+    "name": "Villa Centenario",
+    "municipality": "Lomas de Zamora",
+    "price": null,
+    "latitude": -34.7273607,
+    "longitude": -58.4305869
+  },
+  {
+    "id": "villa-fiorito",
+    "name": "Villa Fiorito",
+    "municipality": "Lomas de Zamora",
+    "price": null,
+    "latitude": -34.7056985,
+    "longitude": -58.4444662
+  },
+  {
+    "id": "barrio-las-casuarinas",
+    "name": "Barrio Las Casuarinas",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.5624049,
+    "longitude": -59.1782599
+  },
+  {
+    "id": "carlos-keen",
+    "name": "Carlos Keen",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.4867518,
+    "longitude": -59.2195462
+  },
+  {
+    "id": "cortines",
+    "name": "Cortines",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.5565516,
+    "longitude": -59.2039852
+  },
+  {
+    "id": "country-club-las-praderas",
+    "name": "Country Club Las Praderas",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.5182229,
+    "longitude": -59.0925689
+  },
+  {
+    "id": "lezica-y-torrezuri",
+    "name": "Lezica y Torrezuri",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.5854833,
+    "longitude": -59.0582811
+  },
+  {
+    "id": "lujan",
+    "name": "Luján",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.5651029,
+    "longitude": -59.1178151
+  },
+  {
+    "id": "olivera",
+    "name": "Olivera",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.6278936,
+    "longitude": -59.2551997
+  },
+  {
+    "id": "open-door",
+    "name": "Open Door",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.491492,
+    "longitude": -59.0775055
+  },
+  {
+    "id": "torres",
+    "name": "Torres",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.4309917,
+    "longitude": -59.1278642
+  },
+  {
+    "id": "villa-flandria-norte",
+    "name": "Villa Flandria Norte",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.5749129,
+    "longitude": -59.1795154
+  },
+  {
+    "id": "villa-flandria-sur",
+    "name": "Villa Flandria Sur",
+    "municipality": "Luján",
+    "price": null,
+    "latitude": -34.5988546,
+    "longitude": -59.1772915
+  },
+  {
+    "id": "area-de-promocion-el-triangulo",
+    "name": "Área de Promoción El Triángulo",
+    "municipality": "Malvinas Argentinas",
+    "price": null,
+    "latitude": -34.4558324,
+    "longitude": -58.7085974
+  },
+  {
+    "id": "grand-bourg",
+    "name": "Grand Bourg",
+    "municipality": "Malvinas Argentinas",
+    "price": null,
+    "latitude": -34.4890125,
+    "longitude": -58.7263871
+  },
+  {
+    "id": "ingeniero-adolfo-sourdeaux",
+    "name": "Ingeniero Adolfo Sourdeaux",
+    "municipality": "Malvinas Argentinas",
+    "price": null,
+    "latitude": -34.5004713,
+    "longitude": -58.6620356
+  },
+  {
+    "id": "ingeniero-pablo-nogues",
+    "name": "Ingeniero Pablo Nogués",
+    "municipality": "Malvinas Argentinas",
+    "price": null,
+    "latitude": -34.4894723,
+    "longitude": -58.7060917
+  },
+  {
+    "id": "los-polvorines",
+    "name": "Los Polvorines",
+    "municipality": "Malvinas Argentinas",
+    "price": null,
+    "latitude": -34.5020886,
+    "longitude": -58.6949944
+  },
+  {
+    "id": "malvinas-argentinas",
+    "name": "Malvinas Argentinas",
+    "municipality": "Malvinas Argentinas",
+    "price": null,
+    "latitude": -34.4967698,
+    "longitude": -58.7003604
+  },
+  {
+    "id": "tortuguitas--malvinas-argentinas",
+    "name": "Tortuguitas",
+    "municipality": "Malvinas Argentinas",
+    "price": null,
+    "latitude": -34.4745167,
+    "longitude": -58.7549457
+  },
+  {
+    "id": "villa-de-mayo",
+    "name": "Villa de Mayo",
+    "municipality": "Malvinas Argentinas",
+    "price": null,
+    "latitude": -34.5066088,
+    "longitude": -58.6789744
+  },
+  {
+    "id": "barrio-lisandro-de-la-torre-y-santa-marta",
+    "name": "Barrio Lisandro de la Torre y Santa Marta",
+    "municipality": "Marcos Paz",
+    "price": null,
+    "latitude": -34.9062919,
+    "longitude": -58.7065478
+  },
+  {
+    "id": "marcos-paz",
+    "name": "Marcos Paz",
+    "municipality": "Marcos Paz",
+    "price": null,
+    "latitude": -34.7834058,
+    "longitude": -58.836613
+  },
+  {
+    "id": "libertad",
+    "name": "Libertad",
+    "municipality": "Merlo",
+    "price": null,
+    "latitude": -34.6986375,
+    "longitude": -58.6902325
+  },
+  {
+    "id": "mariano-acosta",
+    "name": "Mariano Acosta",
+    "municipality": "Merlo",
+    "price": null,
+    "latitude": -34.7229209,
+    "longitude": -58.795406
+  },
+  {
+    "id": "merlo",
+    "name": "Merlo",
+    "municipality": "Merlo",
+    "price": null,
+    "latitude": -34.6659766,
+    "longitude": -58.7279492
+  },
+  {
+    "id": "pontevedra",
+    "name": "Pontevedra",
+    "municipality": "Merlo",
+    "price": null,
+    "latitude": -34.7502593,
+    "longitude": -58.7012571
+  },
+  {
+    "id": "san-antonio-de-padua",
+    "name": "San Antonio de Padua",
+    "municipality": "Merlo",
+    "price": null,
+    "latitude": -34.6626656,
+    "longitude": -58.6981264
+  },
+  {
+    "id": "cuartel-v",
+    "name": "Cuartel V",
+    "municipality": "Moreno",
+    "price": null,
+    "latitude": -34.5488244,
+    "longitude": -58.8098795
+  },
+  {
+    "id": "francisco-alvarez",
+    "name": "Francisco Álvarez",
+    "municipality": "Moreno",
+    "price": null,
+    "latitude": -34.633192,
+    "longitude": -58.8554658
+  },
+  {
+    "id": "la-reja",
+    "name": "La Reja",
+    "municipality": "Moreno",
+    "price": null,
+    "latitude": -34.6390127,
+    "longitude": -58.8266931
+  },
+  {
+    "id": "moreno",
+    "name": "Moreno",
+    "municipality": "Moreno",
+    "price": null,
+    "latitude": -34.6490991,
+    "longitude": -58.7894656
+  },
+  {
+    "id": "paso-del-rey",
+    "name": "Paso del Rey",
+    "municipality": "Moreno",
+    "price": null,
+    "latitude": -34.6531327,
+    "longitude": -58.7612422
+  },
+  {
+    "id": "trujui",
+    "name": "Trujui",
+    "municipality": "Moreno",
+    "price": null,
+    "latitude": -34.5907375,
+    "longitude": -58.7556255
+  },
+  {
+    "id": "castelar",
+    "name": "Castelar",
+    "municipality": "Morón",
+    "price": null,
+    "latitude": -34.6518205,
+    "longitude": -58.6460475
+  },
+  {
+    "id": "el-palomar",
+    "name": "El Palomar",
+    "municipality": "Morón",
+    "price": null,
+    "latitude": -34.6108556,
+    "longitude": -58.595681
+  },
+  {
+    "id": "haedo",
+    "name": "Haedo",
+    "municipality": "Morón",
+    "price": null,
+    "latitude": -34.6436076,
+    "longitude": -58.5945224
+  },
+  {
+    "id": "moron",
+    "name": "Morón",
+    "municipality": "Morón",
+    "price": null,
+    "latitude": -34.6492576,
+    "longitude": -58.6218578
+  },
+  {
+    "id": "villa-sarmiento",
+    "name": "Villa Sarmiento",
+    "municipality": "Morón",
+    "price": null,
+    "latitude": -34.6333594,
+    "longitude": -58.5704071
+  },
+  {
+    "id": "del-viso--pilar",
+    "name": "Del Viso",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4502159,
+    "longitude": -58.7986321
+  },
+  {
+    "id": "fatima",
+    "name": "Fátima",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4278832,
+    "longitude": -58.9936682
+  },
+  {
+    "id": "la-lonja",
+    "name": "La Lonja",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.448486,
+    "longitude": -58.8460957
+  },
+  {
+    "id": "los-cachorros",
+    "name": "Los Cachorros",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4230504,
+    "longitude": -58.7927541
+  },
+  {
+    "id": "manzanares",
+    "name": "Manzanares",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4503832,
+    "longitude": -59.0070417
+  },
+  {
+    "id": "manzone",
+    "name": "Manzone",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.5086177,
+    "longitude": -58.8613536
+  },
+  {
+    "id": "maquinista-f-savio-oeste",
+    "name": "Maquinista F. Savio Oeste",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4073857,
+    "longitude": -58.7801774
+  },
+  {
+    "id": "pilar",
+    "name": "Pilar",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4578394,
+    "longitude": -58.9139398
+  },
+  {
+    "id": "presidente-derqui",
+    "name": "Presidente Derqui",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4922672,
+    "longitude": -58.8390199
+  },
+  {
+    "id": "roberto-de-vicenzo",
+    "name": "Roberto de Vicenzo",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4323798,
+    "longitude": -58.7724236
+  },
+  {
+    "id": "santa-teresa",
+    "name": "Santa Teresa",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4385139,
+    "longitude": -58.753666
+  },
+  {
+    "id": "tortuguitas--pilar",
+    "name": "Tortuguitas",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4607721,
+    "longitude": -58.7631813
+  },
+  {
+    "id": "villa-astolfi",
+    "name": "Villa Astolfi",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4880046,
+    "longitude": -58.8758544
+  },
+  {
+    "id": "villa-rosa",
+    "name": "Villa Rosa",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.4152919,
+    "longitude": -58.8695488
+  },
+  {
+    "id": "zelaya",
+    "name": "Zelaya",
+    "municipality": "Pilar",
+    "price": null,
+    "latitude": -34.3715665,
+    "longitude": -58.8694504
+  },
+  {
+    "id": "barrio-america-unida",
+    "name": "Barrio América Unida",
+    "municipality": "Presidente Perón",
+    "price": null,
+    "latitude": -34.8832341,
+    "longitude": -58.4177776
+  },
+  {
+    "id": "guernica",
+    "name": "Guernica",
+    "municipality": "Presidente Perón",
+    "price": null,
+    "latitude": -34.9179865,
+    "longitude": -58.382157
+  },
+  {
+    "id": "presidente-peron",
+    "name": "Presidente Perón",
+    "municipality": "Presidente Perón",
+    "price": null,
+    "latitude": -34.9177719,
+    "longitude": -58.3792995
+  },
+  {
+    "id": "bernal",
+    "name": "Bernal",
+    "municipality": "Quilmes",
+    "price": null,
+    "latitude": -34.710902,
+    "longitude": -58.2833921
+  },
+  {
+    "id": "bernal-oeste",
+    "name": "Bernal Oeste",
+    "municipality": "Quilmes",
+    "price": null,
+    "latitude": -34.726297,
+    "longitude": -58.3179143
+  },
+  {
+    "id": "don-bosco",
+    "name": "Don Bosco",
+    "municipality": "Quilmes",
+    "price": null,
+    "latitude": -34.7044653,
+    "longitude": -58.2975852
+  },
+  {
+    "id": "ezpeleta",
+    "name": "Ezpeleta",
+    "municipality": "Quilmes",
+    "price": null,
+    "latitude": -34.7459431,
+    "longitude": -58.2347948
+  },
+  {
+    "id": "ezpeleta-oeste",
+    "name": "Ezpeleta Oeste",
+    "municipality": "Quilmes",
+    "price": null,
+    "latitude": -34.7572132,
+    "longitude": -58.2639567
+  },
+  {
+    "id": "quilmes",
+    "name": "Quilmes",
+    "municipality": "Quilmes",
+    "price": null,
+    "latitude": -34.7194629,
+    "longitude": -58.2573561
+  },
+  {
+    "id": "quilmes-oeste",
+    "name": "Quilmes Oeste",
+    "municipality": "Quilmes",
+    "price": null,
+    "latitude": -34.746054,
+    "longitude": -58.2991253
+  },
+  {
+    "id": "san-francisco-solano--quilmes",
+    "name": "San Francisco Solano",
+    "municipality": "Quilmes",
+    "price": null,
+    "latitude": -34.7797611,
+    "longitude": -58.3111615
+  },
+  {
+    "id": "villa-la-florida",
+    "name": "Villa La Florida",
+    "municipality": "Quilmes",
+    "price": null,
+    "latitude": -34.7722704,
+    "longitude": -58.2929306
+  },
+  {
+    "id": "san-fernando",
+    "name": "San Fernando",
+    "municipality": "San Fernando",
+    "price": null,
+    "latitude": -34.4421319,
+    "longitude": -58.5583972
+  },
+  {
+    "id": "victoria",
+    "name": "Victoria",
+    "municipality": "San Fernando",
+    "price": null,
+    "latitude": -34.4530475,
+    "longitude": -58.5421913
+  },
+  {
+    "id": "virreyes",
+    "name": "Virreyes",
+    "municipality": "San Fernando",
+    "price": null,
+    "latitude": -34.4537518,
+    "longitude": -58.5543401
+  },
+  {
+    "id": "acasusso",
+    "name": "Acasusso",
+    "municipality": "San Isidro",
+    "price": null,
+    "latitude": -34.4782287,
+    "longitude": -58.50268
+  },
+  {
+    "id": "beccar",
+    "name": "Béccar",
+    "municipality": "San Isidro",
+    "price": null,
+    "latitude": -34.4601958,
+    "longitude": -58.5313611
+  },
+  {
+    "id": "boulogne-sur-mer",
+    "name": "Boulogne Sur Mer",
+    "municipality": "San Isidro",
+    "price": null,
+    "latitude": -34.50948,
+    "longitude": -58.5669109
+  },
+  {
+    "id": "martinez",
+    "name": "Martínez",
+    "municipality": "San Isidro",
+    "price": null,
+    "latitude": -34.4890104,
+    "longitude": -58.4993801
+  },
+  {
+    "id": "san-isidro",
+    "name": "San Isidro",
+    "municipality": "San Isidro",
+    "price": null,
+    "latitude": -34.4681556,
+    "longitude": -58.5104919
+  },
+  {
+    "id": "villa-adelina",
+    "name": "Villa Adelina",
+    "municipality": "San Isidro",
+    "price": null,
+    "latitude": -34.5188557,
+    "longitude": -58.5473555
+  },
+  {
+    "id": "bella-vista",
+    "name": "Bella Vista",
+    "municipality": "San Miguel",
+    "price": null,
+    "latitude": -34.5682733,
+    "longitude": -58.6820584
+  },
+  {
+    "id": "campo-de-mayo",
+    "name": "Campo de Mayo",
+    "municipality": "San Miguel",
+    "price": null,
+    "latitude": -34.5550628,
+    "longitude": -58.6522136
+  },
+  {
+    "id": "muniz",
+    "name": "Muñiz",
+    "municipality": "San Miguel",
+    "price": null,
+    "latitude": -34.5524946,
+    "longitude": -58.7047937
+  },
+  {
+    "id": "san-miguel",
+    "name": "San Miguel",
+    "municipality": "San Miguel",
+    "price": null,
+    "latitude": -34.543088,
+    "longitude": -58.7105848
+  },
+  {
+    "id": "alejandro-korn",
+    "name": "Alejandro Korn",
+    "municipality": "San Vicente",
+    "price": null,
+    "latitude": -34.9814122,
+    "longitude": -58.3767264
+  },
+  {
+    "id": "domselaar",
+    "name": "Domselaar",
+    "municipality": "San Vicente",
+    "price": null,
+    "latitude": -35.0738938,
+    "longitude": -58.2904584
+  },
+  {
+    "id": "san-vicente",
+    "name": "San Vicente",
+    "municipality": "San Vicente",
+    "price": null,
+    "latitude": -35.0254053,
+    "longitude": -58.4232308
+  },
+  {
+    "id": "benavidez",
+    "name": "Benavídez",
+    "municipality": "Tigre",
+    "price": null,
+    "latitude": -34.4115727,
+    "longitude": -58.6899279
+  },
+  {
+    "id": "dique-lujan",
+    "name": "Dique Luján",
+    "municipality": "Tigre",
+    "price": null,
+    "latitude": -34.3613051,
+    "longitude": -58.686561
+  },
+  {
+    "id": "don-torcuato-este",
+    "name": "Don Torcuato Este",
+    "municipality": "Tigre",
+    "price": null,
+    "latitude": -34.4875293,
+    "longitude": -58.6155763
+  },
+  {
+    "id": "don-torcuato-oeste",
+    "name": "Don Torcuato Oeste",
+    "municipality": "Tigre",
+    "price": null,
+    "latitude": -34.5013116,
+    "longitude": -58.6266976
+  },
+  {
+    "id": "el-talar",
+    "name": "El Talar",
+    "municipality": "Tigre",
+    "price": null,
+    "latitude": -34.4635808,
+    "longitude": -58.6613515
+  },
+  {
+    "id": "general-pacheco",
+    "name": "General Pacheco",
+    "municipality": "Tigre",
+    "price": null,
+    "latitude": -34.4549228,
+    "longitude": -58.6341494
+  },
+  {
+    "id": "ricardo-rojas",
+    "name": "Ricardo Rojas",
+    "municipality": "Tigre",
+    "price": null,
+    "latitude": -34.4584527,
+    "longitude": -58.6830426
+  },
+  {
+    "id": "rincon-de-milberg",
+    "name": "Rincón de Milberg",
+    "municipality": "Tigre",
+    "price": null,
+    "latitude": -34.4104604,
+    "longitude": -58.6019963
+  },
+  {
+    "id": "tigre",
+    "name": "Tigre",
+    "municipality": "Tigre",
+    "price": null,
+    "latitude": -34.4237312,
+    "longitude": -58.5782017
+  },
+  {
+    "id": "troncos-del-talar",
+    "name": "Troncos del Talar",
+    "municipality": "Tigre",
+    "price": null,
+    "latitude": -34.4548098,
+    "longitude": -58.6133409
+  },
+  {
+    "id": "11-de-septiembre",
+    "name": "11 de Septiembre",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.5659943,
+    "longitude": -58.6185963
+  },
+  {
+    "id": "caseros",
+    "name": "Caseros",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.607936,
+    "longitude": -58.5639389
+  },
+  {
+    "id": "churruca",
+    "name": "Churruca",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.5590894,
+    "longitude": -58.6210862
+  },
+  {
+    "id": "ciudad-jardin-lomas-del-palomar",
+    "name": "Ciudad Jardín Lomas del Palomar",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.6020571,
+    "longitude": -58.5918129
+  },
+  {
+    "id": "ciudadela",
+    "name": "Ciudadela",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.6379153,
+    "longitude": -58.5393433
+  },
+  {
+    "id": "el-libertador",
+    "name": "El Libertador",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.555427,
+    "longitude": -58.6128108
+  },
+  {
+    "id": "jose-ingenieros",
+    "name": "José Ingenieros",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.6171683,
+    "longitude": -58.5359478
+  },
+  {
+    "id": "loma-hermosa",
+    "name": "Loma Hermosa",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.5686753,
+    "longitude": -58.6021423
+  },
+  {
+    "id": "martin-coronado",
+    "name": "Martín Coronado",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.5837677,
+    "longitude": -58.5967037
+  },
+  {
+    "id": "pablo-podesta",
+    "name": "Pablo Podestá",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.5849488,
+    "longitude": -58.611638
+  },
+  {
+    "id": "remedios-de-escalada",
+    "name": "Remedios de Escalada",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.5709732,
+    "longitude": -58.6198034
+  },
+  {
+    "id": "saenz-pena",
+    "name": "Sáenz Peña",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.6001486,
+    "longitude": -58.5276332
+  },
+  {
+    "id": "santos-lugares",
+    "name": "Santos Lugares",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.603007,
+    "longitude": -58.540825
+  },
+  {
+    "id": "tres-de-febrero",
+    "name": "Tres de Febrero",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.6035292,
+    "longitude": -58.5631923
+  },
+  {
+    "id": "villa-bosch",
+    "name": "Villa Bosch",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.5868156,
+    "longitude": -58.5738062
+  },
+  {
+    "id": "villa-raffo",
+    "name": "Villa Raffo",
+    "municipality": "Tres de Febrero",
+    "price": null,
+    "latitude": -34.6084005,
+    "longitude": -58.5309148
+  },
+  {
+    "id": "carapachay",
+    "name": "Carapachay",
+    "municipality": "Vicente López",
+    "price": null,
+    "latitude": -34.5282051,
+    "longitude": -58.5346134
+  },
+  {
+    "id": "florida",
+    "name": "Florida",
+    "municipality": "Vicente López",
+    "price": null,
+    "latitude": -34.5320108,
+    "longitude": -58.4928252
+  },
+  {
+    "id": "florida-oeste",
+    "name": "Florida Oeste",
+    "municipality": "Vicente López",
+    "price": null,
+    "latitude": -34.5385073,
+    "longitude": -58.5154589
+  },
+  {
+    "id": "la-lucila",
+    "name": "La Lucila",
+    "municipality": "Vicente López",
+    "price": null,
+    "latitude": -34.4986954,
+    "longitude": -58.4886022
+  },
+  {
+    "id": "munro",
+    "name": "Munro",
+    "municipality": "Vicente López",
+    "price": null,
+    "latitude": -34.5298047,
+    "longitude": -58.5251828
+  },
+  {
+    "id": "olivos",
+    "name": "Olivos",
+    "municipality": "Vicente López",
+    "price": null,
+    "latitude": -34.5093204,
+    "longitude": -58.4813962
+  },
+  {
+    "id": "vicente-lopez",
+    "name": "Vicente López",
+    "municipality": "Vicente López",
+    "price": null,
+    "latitude": -34.5173423,
+    "longitude": -58.4801523
+  },
+  {
+    "id": "villa-adelina--vicente-lopez",
+    "name": "Villa Adelina",
+    "municipality": "Vicente López",
+    "price": null,
+    "latitude": -34.5265053,
+    "longitude": -58.5454675
+  },
+  {
+    "id": "villa-martelli",
+    "name": "Villa Martelli",
+    "municipality": "Vicente López",
+    "price": null,
+    "latitude": -34.5513043,
+    "longitude": -58.5066267
+  },
+  {
+    "id": "barrio-saavedra",
+    "name": "Barrio Saavedra",
+    "municipality": "Zárate",
+    "price": null,
+    "latitude": -34.1380269,
+    "longitude": -59.0054028
+  },
+  {
+    "id": "escalada",
+    "name": "Escalada",
+    "municipality": "Zárate",
+    "price": null,
+    "latitude": -34.1581474,
+    "longitude": -59.1136707
+  },
+  {
+    "id": "lima",
+    "name": "Lima",
+    "municipality": "Zárate",
+    "price": null,
+    "latitude": -34.0447949,
+    "longitude": -59.1961492
+  },
+  {
+    "id": "zarate",
+    "name": "Zárate",
+    "municipality": "Zárate",
+    "price": null,
+    "latitude": -34.0973608,
+    "longitude": -59.0269931
+  },
+  {
+    "id": "caba",
+    "name": "CABA",
+    "municipality": "CABA",
+    "price": null,
+    "latitude": -34.6037,
+    "longitude": -58.3816
+  }
+]

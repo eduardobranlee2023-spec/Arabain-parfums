@@ -17,7 +17,11 @@ import {
 } from 'lucide-react';
 import type { Order, OrderStatus, Product, StoreSettings } from '@/types';
 import { formatARS } from '@/lib/format';
-import { DEFAULT_SHIPPING_ZONES } from '@/lib/shipping-zones';
+import {
+  filterShippingZones,
+  getShippingZoneLabel,
+  mergeShippingZones,
+} from '@/lib/shipping-zones';
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -65,6 +69,7 @@ export function AdminDashboard() {
     image_url: '',
   });
   const [newZoneName, setNewZoneName] = useState('');
+  const [zoneSearch, setZoneSearch] = useState('');
   const [newVariants, setNewVariants] = useState<
     { label: string; price: number; weight_gr: number; stock: number }[]
   >([]);
@@ -76,6 +81,11 @@ export function AdminDashboard() {
     setToast(msg);
     setTimeout(() => setToast(null), 2500);
   };
+
+  const filteredShippingZones = filterShippingZones(
+    settings?.shipping_zones || [],
+    zoneSearch
+  );
 
   const fetchOrders = useCallback(async () => {
     const res = await fetch(`/api/admin/orders?status=${statusFilter}`);
@@ -99,9 +109,7 @@ export function AdminDashboard() {
       const data = await res.json();
       setSettings({
         ...data.settings,
-        shipping_zones: data.settings.shipping_zones?.length
-          ? data.settings.shipping_zones
-          : DEFAULT_SHIPPING_ZONES,
+        shipping_zones: mergeShippingZones(data.settings.shipping_zones || []),
       });
     }
   }, []);
@@ -358,7 +366,10 @@ export function AdminDashboard() {
     const id = `zone-${Date.now()}`;
     setSettings({
       ...settings,
-      shipping_zones: [...(settings.shipping_zones || []), { id, name, price: null }],
+      shipping_zones: [
+        ...(settings.shipping_zones || []),
+        { id, name, price: null, latitude: null, longitude: null },
+      ],
     });
     setNewZoneName('');
   };
@@ -518,7 +529,7 @@ export function AdminDashboard() {
                       <div>
                         <p>
                           {order.address_street} {order.address_number}{' '}
-                          {order.address_floor_apt} — {order.city}, {order.province} (CP{' '}
+                          {order.address_floor_apt} — {order.shipping_zone_name || order.city}, {order.province} (CP{' '}
                           {order.postal_code})
                         </p>
                         <p className="text-[11px] text-zinc-500">
@@ -958,7 +969,7 @@ export function AdminDashboard() {
               <div>
                 <h3 className="text-sm font-semibold text-white">Tarifas fijas por localidad</h3>
                 <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-                  Cargá el precio del piloto en pesos. Dejá el campo vacío hasta confirmar una tarifa; así no se ofrecerá el envío pago a esa zona.
+                  Cargá el precio y las coordenadas del centro de la localidad. Las zonas nuevas necesitan latitud y longitud para aparecer en el mapa.
                 </p>
               </div>
               <div className="flex gap-2">
@@ -982,57 +993,117 @@ export function AdminDashboard() {
                   Agregar zona
                 </button>
               </div>
+              <input
+                type="search"
+                value={zoneSearch}
+                onChange={(e) => setZoneSearch(e.target.value)}
+                placeholder="Buscar localidad o municipio..."
+                aria-label="Buscar zona de envío"
+                className="w-full rounded-lg border border-white/10 bg-obsidian-900 px-3 py-2 text-xs text-white"
+              />
+              <p className="text-[10px] text-zinc-500">
+                Mostrando {filteredShippingZones.length} de {settings.shipping_zones?.length || 0} zonas.
+              </p>
               <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
-                {(settings.shipping_zones || []).map((zone) => (
-                  <div key={zone.id} className="grid grid-cols-[minmax(0,1fr)_112px_32px] items-center gap-2">
-                    <input
-                      value={zone.name}
-                      aria-label={`Localidad ${zone.name}`}
-                      onChange={(e) =>
-                        setSettings({
-                          ...settings,
-                          shipping_zones: settings.shipping_zones?.map((item) =>
-                            item.id === zone.id ? { ...item, name: e.target.value } : item
-                          ),
-                        })
-                      }
-                      className="min-w-0 rounded-lg border border-white/10 bg-obsidian-900 px-2.5 py-2 text-xs text-white"
-                    />
-                    <label className="relative">
-                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-500">$</span>
+                {filteredShippingZones.map((zone) => (
+                  <div key={zone.id} className="space-y-2 rounded-lg border border-white/5 bg-obsidian-950/60 p-2">
+                    <div className="grid grid-cols-[minmax(0,1fr)_112px_32px] items-center gap-2">
+                      <input
+                        value={zone.name}
+                        aria-label={`Localidad ${getShippingZoneLabel(zone)}`}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            shipping_zones: settings.shipping_zones?.map((item) =>
+                              item.id === zone.id ? { ...item, name: e.target.value } : item
+                            ),
+                          })
+                        }
+                        className="min-w-0 rounded-lg border border-white/10 bg-obsidian-900 px-2.5 py-2 text-xs text-white"
+                      />
+                      <label className="relative">
+                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-500">$</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          value={zone.price ?? ''}
+                          placeholder="Pendiente"
+                          aria-label={`Tarifa de ${zone.name}`}
+                          onChange={(e) =>
+                            setSettings({
+                              ...settings,
+                              shipping_zones: settings.shipping_zones?.map((item) =>
+                                item.id === zone.id
+                                  ? { ...item, price: e.target.value === '' ? null : Number(e.target.value) }
+                                  : item
+                              ),
+                            })
+                          }
+                          className="w-full rounded-lg border border-white/10 bg-obsidian-900 py-2 pl-6 pr-2 text-xs text-white"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        title={`Quitar ${zone.name}`}
+                        onClick={() =>
+                          setSettings({
+                            ...settings,
+                            shipping_zones: settings.shipping_zones?.filter((item) => item.id !== zone.id),
+                          })
+                        }
+                        className="rounded-lg p-2 text-zinc-500 transition hover:bg-red-500/10 hover:text-red-300"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    {zone.municipality && (
+                      <p className="text-[10px] text-zinc-500">
+                        Partido: {zone.municipality}
+                      </p>
+                    )}
+                    <div className="grid grid-cols-2 gap-2">
                       <input
                         type="number"
-                        min="0"
-                        step="1"
-                        value={zone.price ?? ''}
-                        placeholder="Pendiente"
-                        aria-label={`Tarifa de ${zone.name}`}
+                        step="any"
+                        min="-90"
+                        max="90"
+                        value={zone.latitude ?? ''}
+                        placeholder="Latitud"
+                        aria-label={`Latitud de ${zone.name}`}
                         onChange={(e) =>
                           setSettings({
                             ...settings,
                             shipping_zones: settings.shipping_zones?.map((item) =>
                               item.id === zone.id
-                                ? { ...item, price: e.target.value === '' ? null : Number(e.target.value) }
+                                ? { ...item, latitude: e.target.value === '' ? null : Number(e.target.value) }
                                 : item
                             ),
                           })
                         }
-                        className="w-full rounded-lg border border-white/10 bg-obsidian-900 py-2 pl-6 pr-2 text-xs text-white"
+                        className="min-w-0 rounded-lg border border-white/10 bg-obsidian-900 px-2.5 py-1.5 text-[11px] text-zinc-300"
                       />
-                    </label>
-                    <button
-                      type="button"
-                      title={`Quitar ${zone.name}`}
-                      onClick={() =>
-                        setSettings({
-                          ...settings,
-                          shipping_zones: settings.shipping_zones?.filter((item) => item.id !== zone.id),
-                        })
-                      }
-                      className="rounded-lg p-2 text-zinc-500 transition hover:bg-red-500/10 hover:text-red-300"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      <input
+                        type="number"
+                        step="any"
+                        min="-180"
+                        max="180"
+                        value={zone.longitude ?? ''}
+                        placeholder="Longitud"
+                        aria-label={`Longitud de ${zone.name}`}
+                        onChange={(e) =>
+                          setSettings({
+                            ...settings,
+                            shipping_zones: settings.shipping_zones?.map((item) =>
+                              item.id === zone.id
+                                ? { ...item, longitude: e.target.value === '' ? null : Number(e.target.value) }
+                                : item
+                            ),
+                          })
+                        }
+                        className="min-w-0 rounded-lg border border-white/10 bg-obsidian-900 px-2.5 py-1.5 text-[11px] text-zinc-300"
+                      />
+                    </div>
                   </div>
                 ))}
               </div>

@@ -192,13 +192,13 @@ export function StorefrontClient({
           </h1>
           <p className="mx-auto mt-3 max-w-xl text-sm text-zinc-300 sm:text-base">
             Perfumes que dejan huella desde la primera aplicación. Contamos con fragancias
-            originales y réplicas de alta calidad, con envíos por piloto en todo Gran Buenos Aires.
+            originales y réplicas de alta calidad, con envíos por piloto en CABA y los 40 municipios del AMBA.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-xs text-zinc-400">
             <span className="flex items-center gap-1.5">
               <Truck className="h-4 w-4 text-gold-400" />
-              Envíos por Piloto en todo GBA
+              Envíos por piloto en AMBA
             </span>
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-gold-400" />
@@ -291,10 +291,10 @@ export function StorefrontClient({
             <div className="rounded-2xl border border-white/10 bg-obsidian-900/80 p-5">
               <Truck className="h-7 w-7 text-gold-400" />
               <h3 className="mt-3 font-serif text-base font-semibold text-white">
-                Envíos por Piloto en GBA
+                Envíos por piloto en AMBA
               </h3>
               <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                Coordinamos entregas rápidas con piloto propio en todo Gran Buenos Aires y CABA
+                Coordinamos entregas con piloto propio en CABA y los 40 municipios del AMBA
                 con tarifas fijas por zona, o retiro sin cargo en Monte Grande.
               </p>
             </div>
@@ -354,8 +354,8 @@ export function StorefrontClient({
                 a: 'Trabajamos tanto perfumes árabes originales como réplicas. En cada producto vas a ver la etiqueta que indica claramente cuál es su categoría.',
               },
               {
-                q: '¿Cómo funcionan los envíos por Gran Buenos Aires?',
-                a: 'Realizamos envíos con piloto propio a todo Gran Buenos Aires y CABA con precios fijos según tu localidad, o podés retirar sin cargo en nuestro local de Monte Grande.',
+                q: '¿Cómo funcionan los envíos en AMBA?',
+                a: 'Realizamos envíos con piloto propio en CABA y los 40 municipios del AMBA, con precios fijos según tu localidad, o podés retirar sin cargo en nuestro local de Monte Grande.',
               },
               {
                 q: '¿Por qué el pago es por transferencia?',
@@ -419,7 +419,7 @@ export function StorefrontClient({
               <p className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-gold-400" />
                 <span>
-                  <strong>Av. Luis Vernet 3860, B1842 Monte Grande</strong>, Provincia de Buenos Aires (envíos por piloto en GBA y CABA)
+                  <strong>Av. Luis Vernet 3860, B1842 Monte Grande</strong>, Provincia de Buenos Aires (envíos por piloto en CABA y los 40 municipios del AMBA)
                 </span>
               </p>
             </div>
