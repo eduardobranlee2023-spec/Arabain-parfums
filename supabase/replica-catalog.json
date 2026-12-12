@@ -1,0 +1,414 @@
+[
+  {
+    "name": "Yara Rosa",
+    "brand": "Lattafa",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Fragancia dulce y cremosa con un perfil floral-frutal suave, pensada para uso diario.",
+    "notes": "Orquídea, heliotropo, mandarina, frutas tropicales, vainilla, almizcle y sándalo."
+  },
+  {
+    "name": "Yara Candy",
+    "brand": "Lattafa",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Gourmand frutal que combina una salida cítrica con un corazón de caramelo de fresa y un fondo cremoso.",
+    "notes": "Grosella negra, mandarina verde, caramelo de fresa, gardenia, vainilla, almizcle, ámbar y sándalo."
+  },
+  {
+    "name": "Yara Moi",
+    "brand": "Lattafa",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Aroma floral dulce y envolvente, con frutas jugosas, flores blancas y un fondo ambarado y cremoso.",
+    "notes": "Pera, pimienta rosa, grosella negra, tuberosa, jazmín, almendra, vainilla, cashmeran y pachulí."
+  },
+  {
+    "name": "Yara Elixir",
+    "brand": "Lattafa",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Versión gourmand intensa de la familia Yara, con dulzor frutal, flores blancas y un secado avainillado.",
+    "notes": "Fresa, grosella negra, jazmín, flor de azahar, vainilla, caramelo, ámbar y almizcle."
+  },
+  {
+    "name": "Qaed Al Fursan",
+    "brand": "Lattafa",
+    "price": 35000,
+    "bottle_ml": 90,
+    "description": "Fragancia unisex de salida frutal y especiada, con un corazón aromático y una base amaderada.",
+    "notes": "Piña, azafrán, abeto balsámico, jazmín, ámbar, cedro y oud."
+  },
+  {
+    "name": "Badee Al Oud Honor And Glory",
+    "brand": "Lattafa",
+    "price": 45000,
+    "bottle_ml": 100,
+    "description": "Gourmand especiado con un contraste de piña caramelizada, especias cálidas y maderas cremosas.",
+    "notes": "Piña, crème brûlée, canela, cúrcuma, pimienta negra, benjuí, vainilla, sándalo y cashmeran."
+  },
+  {
+    "name": "Badee Al Oud Sublime",
+    "brand": "Lattafa",
+    "price": 45000,
+    "bottle_ml": 100,
+    "description": "Aroma frutal y dulce con un carácter luminoso, floral y amaderado.",
+    "notes": "Manzana, lichi, rosa, ciruela, jazmín, vainilla, musgo y pachulí."
+  },
+  {
+    "name": "Badee Al Oud Oud For Glory",
+    "brand": "Lattafa",
+    "price": 45000,
+    "bottle_ml": 100,
+    "description": "Fragancia ambarada y amaderada donde el oud y las especias crean una estela intensa.",
+    "notes": "Azafrán, nuez moscada, lavanda, oud, pachulí y almizcle."
+  },
+  {
+    "name": "Asad",
+    "brand": "Lattafa",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Perfil especiado, cálido y dulce, con matices ambarados y maderas secas.",
+    "notes": "Pimienta negra, piña, tabaco, café, pachulí, vainilla, ámbar y maderas secas."
+  },
+  {
+    "name": "Asad Elixir",
+    "brand": "Lattafa",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Interpretación más concentrada y especiada de Asad, con tabaco, maderas y un fondo ambarado.",
+    "notes": "Pimienta rosa, azafrán, pomelo, tabaco, cedro, vainilla, pachulí, olíbano, cashmeran y ámbar seco."
+  },
+  {
+    "name": "Mandarin Sky",
+    "brand": "Afnan",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Fragancia dulce y cítrica que equilibra mandarina luminosa, un acorde gourmand y maderas.",
+    "notes": "Mandarina, naranja, caramelo, haba tonka, ámbar, vetiver y maderas."
+  },
+  {
+    "name": "Mandarin Sky Elixir",
+    "brand": "Afnan",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Versión intensa de perfil cítrico-gourmand, con dulzor envolvente y un secado ambarado.",
+    "notes": "Mandarina, cítricos, caramelo, especias, vainilla y maderas ambaradas."
+  },
+  {
+    "name": "Khamrah Dukhan",
+    "brand": "Lattafa",
+    "price": 45000,
+    "bottle_ml": 100,
+    "description": "Aroma unisex ahumado, especiado y dulce, inspirado en el incienso y las notas cálidas orientales.",
+    "notes": "Especias, pimiento, mandarina, incienso, ládano, flor de azahar, pachulí, tabaco, praliné, ámbar y tonka."
+  },
+  {
+    "name": "Eclaire",
+    "brand": "Lattafa",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Gourmand cremoso y dulce, con acordes lactónicos y de caramelo sobre una base suave.",
+    "notes": "Caramelo, leche, azúcar, flores blancas, miel, vainilla, praliné y almizcle."
+  },
+  {
+    "name": "Yum Yum",
+    "brand": "Lattafa",
+    "price": 60000,
+    "bottle_ml": 100,
+    "description": "Fragancia de perfil dulce y goloso, elegida por su caracter llamativo y envolvente.",
+    "notes": ""
+  },
+  {
+    "name": "Al Noble Safeer",
+    "brand": "Lattafa",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Composición especiada y amaderada, con una salida fresca y un fondo cálido y persistente.",
+    "notes": "Jengibre, pimienta negra, bergamota, pomelo, heliotropo, jazmín, caramelo, almizcle, cypriol, cashmere, ámbar gris, vainilla y madera de guayaco."
+  },
+  {
+    "name": "Ameerat Al Arab",
+    "brand": "Asdaaf",
+    "price": 30000,
+    "bottle_ml": 100,
+    "aliases": ["Ammerat Al Arab", "Asdaaf Ameerat Al Arab"],
+    "description": "Fragancia femenina dulce y floral, con cítricos, flores blancas y un fondo suave de vainilla y maderas.",
+    "notes": "Naranja, notas verdes, jazmín, tuberosa, vainilla, iris y sándalo."
+  },
+  {
+    "name": "Badee Al Oud Noble Blush",
+    "brand": "Lattafa",
+    "price": 45000,
+    "bottle_ml": 100,
+    "aliases": ["Noble Blush"],
+    "description": "Gourmand floral y cremoso que combina una faceta de rosa con almendra, merengue y maderas suaves.",
+    "notes": "Leche de rosa, merengue, almendra, vainilla, almizcle y sándalo."
+  },
+  {
+    "name": "Musamam White Intense",
+    "brand": "Lattafa",
+    "price": 50000,
+    "bottle_ml": 100,
+    "aliases": ["Musamam"],
+    "description": "Fragancia unisex especiada y cremosa, con cítricos, coco y un fondo amaderado.",
+    "notes": "Especias, bergamota, naranja, coco, ylang-ylang, ambroxan, mahonial, sándalo, almizcle y benjuí."
+  },
+  {
+    "name": "Hawas Atlantis",
+    "brand": "Rasasi",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Fragancia acuática y amaderada, con una salida fresca y un fondo limpio.",
+    "notes": "Bergamota, galbano y cedro."
+  },
+  {
+    "name": "Hawas Malibu",
+    "brand": "Rasasi",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Perfil frutal y dulce con matices aromáticos y un fondo suave.",
+    "notes": "Ambar, lavanda e iris."
+  },
+  {
+    "name": "Hawas Ice",
+    "brand": "Rasasi",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Fragancia fresca de efecto helado, con notas marinas y frutas jugosas.",
+    "notes": "Acorde marino, acorde helado, ciruela y manzana escarchada."
+  },
+  {
+    "name": "Hawas Fire",
+    "brand": "Rasasi",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Fragancia cálida de carácter floral y aromático, con un fondo ambarado.",
+    "notes": "Ámbar, jazmín egipcio y salvia francesa."
+  },
+  {
+    "name": "Hawas Pink",
+    "brand": "Rasasi",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Aroma dulce y especiado con una faceta cremosa y envolvente.",
+    "notes": "Nuez moscada, tonka, vainilla y canela."
+  },
+  {
+    "name": "Hawas Tropical",
+    "brand": "Rasasi",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Fragancia frutal de aire tropical, con un perfil suave y dulce.",
+    "notes": "Hoja de higuera, higo y haba tonka."
+  },
+  {
+    "name": "Hawas Elixir",
+    "brand": "Rasasi",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Aroma dulce y especiado con una base cremosa, ambarada y almizclada.",
+    "notes": "Haba tonka, vainilla, almizcle blanco y artemisia."
+  },
+  {
+    "name": "Hawas Black",
+    "brand": "Rasasi",
+    "price": 40000,
+    "bottle_ml": 100,
+    "description": "Fragancia de perfil oscuro y amaderado, con un caracter intenso y especiado.",
+    "notes": ""
+  },
+  {
+    "name": "Club de Nuit Intense Man",
+    "brand": "Armaf",
+    "price": 40000,
+    "bottle_ml": 105,
+    "description": "Aroma citrico y frutal que evoluciona hacia maderas ahumadas y un fondo masculino persistente.",
+    "notes": "Limón, pina, grosella negra, manzana, abedul, jazmin, rosa, almizcle, ambar gris y vainilla."
+  },
+  {
+    "name": "Club de Nuit Urban Man",
+    "brand": "Armaf",
+    "price": 40000,
+    "bottle_ml": 105,
+    "description": "Fragancia urbana de perfil fresco y especiado con una base amaderada.",
+    "notes": "Bergamota, pomelo, menta, lavanda, pimienta, cedro, vetiver y pachuli."
+  },
+  {
+    "name": "Club de Nuit Urban Man Elixir",
+    "brand": "Armaf",
+    "price": 40000,
+    "bottle_ml": 105,
+    "aliases": ["Club de Nuit Urban Elixir", "CDN Urban Man Elixir"],
+    "description": "Aroma aromático y amaderado con una salida especiada y un fondo ambarado. También se comercializa como Club de Nuit Urban Elixir."
+  },
+  {
+    "name": "Club de Nuit Untold",
+    "brand": "Armaf",
+    "price": 40000,
+    "bottle_ml": 105,
+    "aliases": ["CDN Untold"],
+    "description": "Fragancia ambarada y luminosa con azafrán, flores blancas y maderas cálidas.",
+    "notes": "Azafrán, jazmín, amberwood, resina de abeto, cedro y almizcle."
+  },
+  {
+    "name": "9 PM",
+    "brand": "Afnan",
+    "price": 55000,
+    "bottle_ml": 100,
+    "description": "Gourmand nocturno de salida frutal y especiada, con un fondo dulce de vainilla y tonka.",
+    "notes": "Manzana, canela, lavanda, bergamota, flor de azahar, vainilla, haba tonka y ámbar."
+  },
+  {
+    "name": "9PM Night Out",
+    "brand": "Afnan",
+    "price": 55000,
+    "bottle_ml": 100,
+    "description": "Fragancia moderna de perfil frutal, especiado y amaderado, pensada para la noche.",
+    "notes": "Manzana, pimienta, lavanda, flor de azahar, pachulí, almizcle y ámbar."
+  },
+  {
+    "name": "9PM Rebel",
+    "brand": "Afnan",
+    "price": 55000,
+    "bottle_ml": 100,
+    "description": "Aroma dulce y juvenil con matices frutales, especiados y amaderados.",
+    "notes": "Piña, mandarina, manzana, vainilla, musgo de roble, cedro y ámbar."
+  },
+  {
+    "name": "9AM Dive",
+    "brand": "Afnan",
+    "price": 55000,
+    "bottle_ml": 100,
+    "aliases": ["9AM Dive Blue"],
+    "description": "Fragancia fresca y acuática de salida cítrica, con un fondo limpio y amaderado. La versión azul también aparece como 9AM Dive Blue.",
+    "notes": "Limón, menta, grosella negra, manzana, incienso, pachulí y sándalo."
+  },
+  {
+    "name": "Supremacy Silver",
+    "brand": "Afnan",
+    "price": 50000,
+    "bottle_ml": 100,
+    "aliases": ["Supremacy"],
+    "description": "Fragancia cítrica y frutal con una evolución amaderada, ambarada y de larga estela.",
+    "notes": "Piña, grosella negra, manzana, bergamota, abedul, pachulí, jazmín, rosa, musgo, ámbar gris y vainilla."
+  },
+  {
+    "name": "Le Male Elixir",
+    "brand": "Jean Paul Gaultier",
+    "price": 45000,
+    "bottle_ml": 125,
+    "aliases": ["Jean Paul Gaultier Elixir"],
+    "description": "Versión intensa y dulce de Le Male, con lavanda aromática y un fondo cálido de miel, tonka y tabaco.",
+    "notes": "Lavanda, menta, vainilla, benjuí, miel, haba tonka y tabaco."
+  },
+  {
+    "name": "Le Male Le Parfum",
+    "brand": "Jean Paul Gaultier",
+    "price": 45000,
+    "bottle_ml": 125,
+    "aliases": ["Jean Paul Gaultier Intense"],
+    "description": "Fragancia ambarada y especiada con cardamomo, lavanda, iris y vainilla.",
+    "notes": "Cardamomo, lavanda, iris, vainilla y maderas."
+  },
+  {
+    "name": "Le Male",
+    "brand": "Jean Paul Gaultier",
+    "price": 45000,
+    "bottle_ml": 125,
+    "aliases": ["Jean Paul Gaultier"],
+    "description": "Clásico aromático con una salida fresca, un corazón especiado y un fondo dulce y amaderado.",
+    "notes": "Menta, lavanda, bergamota, canela, vainilla, haba tonka y sándalo."
+  },
+  {
+    "name": "King Gold",
+    "brand": "Bharara",
+    "price": 70000,
+    "bottle_ml": 100,
+    "description": "Fragancia intensa de perfil cítrico, dulce y ambarado, con una estela opulenta.",
+    "notes": "Cítricos, frutas, especias, ámbar y maderas."
+  },
+  {
+    "name": "King",
+    "brand": "Bharara",
+    "price": 70000,
+    "bottle_ml": 100,
+    "description": "Aroma cítrico y especiado con un secado dulce, ambarado y amaderado.",
+    "notes": "Cítricos, especias, notas dulces, ámbar y maderas."
+  },
+  {
+    "name": "Amber Oud Dubai",
+    "brand": "Al Haramain",
+    "price": 60000,
+    "bottle_ml": 100,
+    "description": "Fragancia oriental de perfil ambarado y amaderado, con especias calidas y oud.",
+    "notes": "Especias, ambar, oud y maderas."
+  },
+  {
+    "name": "Amber Oud Gold Edition",
+    "brand": "Al Haramain",
+    "price": 70000,
+    "bottle_ml": 120,
+    "aliases": ["Amber Gold"],
+    "description": "Aroma frutal y luminoso con un fondo dulce, almizclado y ambarado.",
+    "notes": "Bergamota, notas verdes, melón, piña, ámbar, vainilla y almizcle."
+  },
+  {
+    "name": "Erba Pura",
+    "brand": "Xerjoff",
+    "price": 65000,
+    "bottle_ml": 100,
+    "description": "Fragancia frutal intensa con cítricos mediterráneos, frutas jugosas y una base suave de almizcle y vainilla.",
+    "notes": "Naranja siciliana, limón, bergamota, frutas mediterráneas, ámbar, vainilla y almizcle blanco."
+  },
+  {
+    "name": "Overdose",
+    "brand": "Xerjoff",
+    "price": 45000,
+    "bottle_ml": 100,
+    "aliases": ["Over Dose"],
+    "description": "Fragancia de perfil intenso, especiado y amaderado, con un secado cálido y persistente.",
+    "notes": ""
+  },
+  {
+    "name": "Valentino Uomo Born in Roma",
+    "brand": "Valentino",
+    "price": 55000,
+    "bottle_ml": 100,
+    "aliases": ["Valentino"],
+    "description": "Fragancia masculina contemporánea con salida aromática y especiada, un corazón elegante y una base amaderada.",
+    "notes": "Jengibre, sal mineral, hojas de violeta, salvia, vetiver y maderas."
+  },
+  {
+    "name": "Veneno Black",
+    "brand": "French Avenue",
+    "price": 60000,
+    "bottle_ml": 100,
+    "description": "Fragancia de carácter oscuro e intenso, con un perfil especiado, ambarado y amaderado.",
+    "notes": ""
+  },
+  {
+    "name": "Veneno Bianco",
+    "brand": "French Avenue",
+    "price": 60000,
+    "bottle_ml": 100,
+    "description": "Fragancia de perfil luminoso y envolvente, con un carácter dulce y cremoso.",
+    "notes": ""
+  },
+  {
+    "name": "Viking",
+    "brand": "Creed",
+    "price": 60000,
+    "bottle_ml": 100,
+    "description": "Fragancia aromática y especiada con cítricos frescos, hierbas y una base amaderada.",
+    "notes": "Pimienta rosa, bergamota, limón, menta, rosa, lavanda, clavo, cedro, sándalo y almizcle."
+  },
+  {
+    "name": "Beach Party",
+    "brand": "Otros",
+    "price": 30000,
+    "bottle_ml": 100,
+    "description": "Fragancia de inspiración veraniega, con un perfil fresco, ligero y fácil de llevar.",
+    "notes": ""
+  }
+]

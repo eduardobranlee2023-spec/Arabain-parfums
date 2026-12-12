@@ -1,0 +1,187 @@
+[
+  {
+    "name": "Black Diamond",
+    "brand": "Otros",
+    "price": 30000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia original Black Diamond en presentacion sellada. Perfil intenso y oscuro.",
+    "notes": ""
+  },
+  {
+    "name": "Qaed Al Fursan Unlimited",
+    "brand": "Lattafa",
+    "price": 70000,
+    "bottle_label": "90ml Sellado",
+    "description": "Fragancia unisex tropical y cremosa, con frutas, flores blancas y un fondo dulce.",
+    "notes": "Coco, citricos, pina, ylang-ylang, frangipani, jazmin, vainilla, almizcle y sandalo."
+  },
+  {
+    "name": "Qaed Al Fursan",
+    "brand": "Lattafa",
+    "price": 70000,
+    "bottle_label": "90ml Sellado",
+    "description": "Fragancia unisex de salida frutal y especiada, con un corazon aromatico y una base amaderada.",
+    "notes": "Pina, azafran, abeto balsamico, jazmin, ambar, cedro y oud."
+  },
+  {
+    "name": "Khamrah",
+    "brand": "Lattafa",
+    "price": 70000,
+    "bottle_label": "100ml Sellado",
+    "description": "Gourmand unisex, calido y especiado, con frutas dulces, vainilla y una base ambarada.",
+    "notes": "Canela, nuez moscada, bergamota, datiles, praline, tuberosa, vainilla, haba tonka, ambarwood, mirra y benjui."
+  },
+  {
+    "name": "Colección Yara",
+    "brand": "Lattafa",
+    "price": 90000,
+    "bottle_label": "Set 4 x 25ml Sellado",
+    "description": "Set original de cuatro fragancias Yara en frascos de 25ml: Yara, Yara Candy, Yara Tous y Yara Moi. Para decants, consultar el aroma elegido.",
+    "notes": "Incluye perfiles frutales, florales, gourmand y cremosos de la coleccion Yara."
+  },
+  {
+    "name": "Confidential Gold",
+    "brand": "Lattafa",
+    "price": 60000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia original Confidential Gold en frasco sellado.",
+    "notes": ""
+  },
+  {
+    "name": "My Love Intense",
+    "brand": "Maison de Milan",
+    "price": 35000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia femenina floral oriental, dulce y envolvente, con flores blancas y vainilla.",
+    "notes": ""
+  },
+  {
+    "name": "Salvo",
+    "brand": "Maison Alhambra",
+    "price": 80000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia masculina fresca y especiada con un secado ambarado y amaderado.",
+    "notes": "Bergamota, pimienta, lavanda, ambroxan, cedro y pachuli."
+  },
+  {
+    "name": "Salvo Intense",
+    "brand": "Maison Alhambra",
+    "price": 70000,
+    "bottle_label": "100ml Sellado",
+    "description": "Version intensa de Salvo, presentada en frasco sellado.",
+    "notes": ""
+  },
+  {
+    "name": "Náutica Voyage",
+    "brand": "Nautica",
+    "price": 60000,
+    "bottle_label": "100ml Sellado",
+    "aliases": ["Voyage"],
+    "description": "Fragancia acuatica y fresca con frutas verdes, flores suaves y un fondo amaderado.",
+    "notes": "Manzana, hojas verdes, loto, mimosa, cedro, almizcle y ambar."
+  },
+  {
+    "name": "Hayaati Al Maleky",
+    "brand": "Otros",
+    "price": 40000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia masculina arabe de perfil fresco, especiado y amaderado.",
+    "notes": ""
+  },
+  {
+    "name": "Tyrant",
+    "brand": "Maison Alhambra",
+    "price": 70000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia masculina de caracter aromatico y amaderado, con una estela intensa.",
+    "notes": ""
+  },
+  {
+    "name": "Nobleness",
+    "brand": "Volare",
+    "price": 60000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia original de Volare, de perfil elegante y sofisticado.",
+    "notes": ""
+  },
+  {
+    "name": "Hayati",
+    "brand": "Otros",
+    "price": 50000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia dulce y envolvente, con una presencia marcada para uso diario o salidas.",
+    "notes": ""
+  },
+  {
+    "name": "My Scent",
+    "brand": "Otros",
+    "price": 40000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia original de perfil suave y femenino, facil de llevar durante el dia.",
+    "notes": ""
+  },
+  {
+    "name": "Sabah Al Ward",
+    "brand": "Al Wataniah",
+    "price": 55000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia original Al Wataniah Sabah Al Ward en frasco sellado.",
+    "notes": ""
+  },
+  {
+    "name": "Princess",
+    "brand": "Otros",
+    "price": 30000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia original Princess, de perfil delicado y femenino.",
+    "notes": ""
+  },
+  {
+    "name": "Magnata",
+    "brand": "Zirconia Prive",
+    "price": 30000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia masculina de Zirconia Prive, fresca, calida y amaderada.",
+    "notes": ""
+  },
+  {
+    "name": "Odyssey Limoni",
+    "brand": "Armaf",
+    "price": 75000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia citrica y luminosa de la linea Odyssey, con un perfil fresco y un fondo amaderado.",
+    "notes": ""
+  },
+  {
+    "name": "Melodic Elixir",
+    "brand": "Mamlakat Al Oud",
+    "price": 75000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia equilibrada que combina frescura frutal, dulzor de miel y un fondo amaderado.",
+    "notes": "Ciruela, notas ozonicas, pomelo, bergamota, avellana, miel, cedro, madera de cashmere, jazmin, flor de azahar, amberwood, pachuli, musgo de roble y vetiver."
+  },
+  {
+    "name": "Mandora",
+    "brand": "Otros",
+    "price": 80000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia original Mandora, de perfil moderno y envolvente.",
+    "notes": ""
+  },
+  {
+    "name": "Philos Pura",
+    "brand": "Maison Alhambra",
+    "price": 60000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia frutal y ambarada con un caracter dulce, luminoso y persistente.",
+    "notes": ""
+  },
+  {
+    "name": "Papillon D'or",
+    "brand": "Otros",
+    "price": 90000,
+    "bottle_label": "100ml Sellado",
+    "description": "Fragancia original Papillon D'or de perfil elegante y envolvente.",
+    "notes": ""
+  }
+]
