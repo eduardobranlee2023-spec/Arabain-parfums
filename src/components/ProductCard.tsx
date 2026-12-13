@@ -20,7 +20,7 @@ export function ProductCard({ product }: { product: Product }) {
 
   const primaryImage =
     product.image_url?.split('|')[0]?.trim() ||
-    'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80';
+    '/images/perfume-placeholder.svg';
 
   const handleAdd = () => {
     if (!selectedVariant) return;
@@ -50,6 +50,10 @@ export function ProductCard({ product }: { product: Product }) {
           alt={`${product.brand} ${product.name}`}
           className="h-full w-full object-contain p-2 transition duration-700 group-hover:scale-105"
           loading="lazy"
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = '/images/perfume-placeholder.svg';
+          }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-transparent to-transparent" />
         <span className="absolute left-3 top-3 rounded-full border border-gold-500/30 bg-obsidian-950/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gold-300 backdrop-blur-md">

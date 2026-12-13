@@ -35,7 +35,7 @@ export function ProductModal({
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const currentImg =
     images[activeImgIdx] ||
-    'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80';
+    '/images/perfume-placeholder.svg';
 
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.touches[0].clientX);
@@ -101,6 +101,10 @@ export function ProductModal({
             src={currentImg}
             alt={product.name}
             className="h-full w-full object-contain p-3"
+            onError={(event) => {
+              event.currentTarget.onerror = null;
+              event.currentTarget.src = '/images/perfume-placeholder.svg';
+            }}
           />
           {images.length > 1 && (
             <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/60 px-2.5 py-1.5 backdrop-blur-md">

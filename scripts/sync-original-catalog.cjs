@@ -19,13 +19,9 @@ if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
 const catalog = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), 'supabase', 'original-catalog.json'), 'utf8')
 );
-const genericImages = [
-  'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80',
-  'https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=800&q=80',
-];
+const productImages = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), 'supabase', 'product-images.json'), 'utf8')
+);
 
 const normalize = (value) =>
   value
@@ -89,8 +85,7 @@ async function sync() {
   let inserted = 0;
   let updated = 0;
 
-  for (let index = 0; index < catalog.length; index += 1) {
-    const item = catalog[index];
+  for (const item of catalog) {
     const possibleNames = new Set([item.name, ...(item.aliases || [])].map(normalize));
     const candidates = originalProducts.filter((product) => {
       const sameName = possibleNames.has(normalize(product.name));
@@ -107,7 +102,10 @@ async function sync() {
     }
 
     const existing = candidates[0];
-    const imageUrl = existing?.image_url?.trim() || genericImages[index % genericImages.length];
+    const image = productImages.find(
+      (entry) => entry.authenticity === 'original' && normalize(entry.name) === normalize(item.name)
+    );
+    if (!image) throw new Error(`No hay imagen configurada para ${item.name}`);
     const productValues = {
       name: item.name,
       brand: item.brand,
@@ -115,7 +113,7 @@ async function sync() {
       notes: item.notes,
       category: 'Perfume',
       authenticity: 'original',
-      image_url: imageUrl,
+      image_url: image.image_url,
       active: true,
     };
 

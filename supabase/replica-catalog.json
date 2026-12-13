@@ -89,7 +89,8 @@
   },
   {
     "name": "Mandarin Sky Elixir",
-    "brand": "Afnan",
+    "brand": "Armaf",
+    "brand_aliases": ["Afnan"],
     "price": 40000,
     "bottle_ml": 100,
     "description": "Versión intensa de perfil cítrico-gourmand, con dulzor envolvente y un secado ambarado.",
@@ -113,7 +114,8 @@
   },
   {
     "name": "Yum Yum",
-    "brand": "Lattafa",
+    "brand": "Armaf",
+    "brand_aliases": ["Lattafa"],
     "price": 60000,
     "bottle_ml": 100,
     "description": "Fragancia de perfil dulce y goloso, elegida por su caracter llamativo y envolvente.",
@@ -405,7 +407,8 @@
   },
   {
     "name": "Beach Party",
-    "brand": "Otros",
+    "brand": "Armaf",
+    "brand_aliases": ["Otros"],
     "price": 30000,
     "bottle_ml": 100,
     "description": "Fragancia de inspiración veraniega, con un perfil fresco, ligero y fácil de llevar.",

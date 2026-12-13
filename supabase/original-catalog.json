@@ -1,7 +1,7 @@
 [
   {
     "name": "Black Diamond",
-    "brand": "Otros",
+    "brand": "Zirconia Prive",
     "price": 30000,
     "bottle_label": "100ml Sellado",
     "description": "Fragancia original Black Diamond en presentacion sellada. Perfil intenso y oscuro.",
@@ -82,7 +82,7 @@
   },
   {
     "name": "Hayaati Al Maleky",
-    "brand": "Otros",
+    "brand": "Lattafa",
     "price": 40000,
     "bottle_label": "100ml Sellado",
     "description": "Fragancia masculina arabe de perfil fresco, especiado y amaderado.",
@@ -106,7 +106,7 @@
   },
   {
     "name": "Hayati",
-    "brand": "Otros",
+    "brand": "Attar Collection",
     "price": 50000,
     "bottle_label": "100ml Sellado",
     "description": "Fragancia dulce y envolvente, con una presencia marcada para uso diario o salidas.",
@@ -114,7 +114,7 @@
   },
   {
     "name": "My Scent",
-    "brand": "Otros",
+    "brand": "Trussardi",
     "price": 40000,
     "bottle_label": "100ml Sellado",
     "description": "Fragancia original de perfil suave y femenino, facil de llevar durante el dia.",
@@ -162,7 +162,7 @@
   },
   {
     "name": "Mandora",
-    "brand": "Otros",
+    "brand": "Emper",
     "price": 80000,
     "bottle_label": "100ml Sellado",
     "description": "Fragancia original Mandora, de perfil moderno y envolvente.",
@@ -178,7 +178,7 @@
   },
   {
     "name": "Papillon D'or",
-    "brand": "Otros",
+    "brand": "Maison Alhambra",
     "price": 90000,
     "bottle_label": "100ml Sellado",
     "description": "Fragancia original Papillon D'or de perfil elegante y envolvente.",

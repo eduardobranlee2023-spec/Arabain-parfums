@@ -58,9 +58,13 @@ export function CartDrawer() {
                   className="flex gap-3 rounded-xl border border-white/10 bg-obsidian-800/70 p-3"
                 >
                   <img
-                    src={item.image_url || 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=200&q=80'}
+                    src={item.image_url || '/images/perfume-placeholder.svg'}
                     alt={item.name}
                     className="h-20 w-16 shrink-0 rounded-lg object-cover"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = '/images/perfume-placeholder.svg';
+                    }}
                   />
                   <div className="flex flex-1 flex-col justify-between">
                     <div>
