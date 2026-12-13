@@ -339,8 +339,9 @@
     "notes": "Cítricos, especias, notas dulces, ámbar y maderas."
   },
   {
-    "name": "Amber Oud Dubai",
+    "name": "Amber Oud Dubai Night",
     "brand": "Al Haramain",
+    "aliases": ["Amber Oud Dubai"],
     "price": 60000,
     "bottle_ml": 100,
     "description": "Fragancia oriental de perfil ambarado y amaderado, con especias calidas y oud.",

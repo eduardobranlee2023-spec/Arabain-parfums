@@ -41,10 +41,11 @@ async function sync() {
   if (productsError) throw new Error(`No se pudo leer el catalogo: ${productsError.message}`);
 
   const plan = productImages.map((image) => {
+    const names = new Set([image.name, ...(image.aliases || [])].map(normalize));
     const matches = products.filter(
       (product) =>
         product.authenticity === image.authenticity &&
-        normalize(product.name) === normalize(image.name)
+        names.has(normalize(product.name))
     );
 
     if (matches.length !== 1) {
@@ -58,8 +59,12 @@ async function sync() {
 
   const updates = [];
   for (const { image, product } of plan) {
-    if (product.image_url !== image.image_url || product.brand !== image.brand) {
-      const values = { image_url: image.image_url };
+    if (
+      product.name !== image.name ||
+      product.image_url !== image.image_url ||
+      product.brand !== image.brand
+    ) {
+      const values = { name: image.name, image_url: image.image_url };
       if (product.brand !== image.brand) values.brand = image.brand;
 
       const { error } = await supabase.from('products').update(values).eq('id', product.id);
@@ -76,14 +81,7 @@ async function sync() {
     .eq('active', true)
     .in(
       'id',
-      productImages.map((image) => {
-        const product = products.find(
-          (entry) =>
-            entry.authenticity === image.authenticity &&
-            normalize(entry.name) === normalize(image.name)
-        );
-        return product.id;
-      })
+      plan.map(({ product }) => product.id)
     );
 
   if (verificationError) {
@@ -96,13 +94,16 @@ async function sync() {
     );
   }
 
-  for (const image of productImages) {
+  for (const { image, product: matchedProduct } of plan) {
     const product = verification.find(
-      (entry) =>
-        entry.authenticity === image.authenticity &&
-        normalize(entry.name) === normalize(image.name)
+      (entry) => entry.id === matchedProduct.id
     );
-    if (!product || product.image_url !== image.image_url || product.brand !== image.brand) {
+    if (
+      !product ||
+      product.name !== image.name ||
+      product.image_url !== image.image_url ||
+      product.brand !== image.brand
+    ) {
       throw new Error(`Verificacion de imagen incompleta para ${image.brand} ${image.name}`);
     }
   }
