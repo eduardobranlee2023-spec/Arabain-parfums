@@ -55,12 +55,12 @@ export function ProductCard({ product }: { product: Product }) {
             event.currentTarget.src = '/images/perfume-placeholder.svg';
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-transparent to-transparent" />
-        <span className="absolute left-3 top-3 rounded-full border border-gold-500/30 bg-obsidian-950/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gold-300 backdrop-blur-md">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-obsidian-950/90 via-transparent to-transparent" />
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full border border-gold-500/30 bg-obsidian-950/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gold-300 backdrop-blur-md">
           {product.category}
         </span>
         <span
-          className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider backdrop-blur-md ${
+          className={`pointer-events-none absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider backdrop-blur-md ${
             product.authenticity === 'replica'
               ? 'border border-zinc-400/30 bg-zinc-900/85 text-zinc-200'
               : 'border border-gold-400/40 bg-gold-500/20 text-gold-200'
@@ -68,7 +68,7 @@ export function ProductCard({ product }: { product: Product }) {
         >
           {product.authenticity === 'replica' ? 'Réplica' : 'Original'}
         </span>
-        <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[10px] font-medium text-zinc-200 opacity-0 backdrop-blur-md transition duration-300 group-hover:opacity-100">
+        <span className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-1 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[10px] font-medium text-zinc-200 opacity-0 backdrop-blur-md transition duration-300 group-hover:opacity-100">
           <Eye className="h-3 w-3 text-gold-400" />
           Ver detalle
         </span>

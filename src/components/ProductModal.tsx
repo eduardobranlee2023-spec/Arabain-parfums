@@ -121,8 +121,8 @@ export function ProductModal({
               ))}
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0f] via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-[#0b0b0f]/40" />
-          <span className="absolute left-4 top-4 rounded-full border border-gold-500/40 bg-black/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-gold-300 backdrop-blur-md">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0b0f] via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:to-[#0b0b0f]/40" />
+          <span className="pointer-events-none absolute left-4 top-4 rounded-full border border-gold-500/40 bg-black/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-gold-300 backdrop-blur-md">
             {product.category}
           </span>
         </div>
