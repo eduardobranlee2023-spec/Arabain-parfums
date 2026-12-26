@@ -12,12 +12,18 @@ CREATE TABLE IF NOT EXISTS public.products (
   brand text NOT NULL,
   description text NOT NULL DEFAULT '',
   notes text NOT NULL DEFAULT '',
-  category text NOT NULL CHECK (category IN ('Perfume', 'Mini Perfume', 'Decant')),
+  category text NOT NULL CHECK (category IN ('Perfume', 'Mini Perfume', 'Decant', 'Gorras')),
   authenticity text NOT NULL DEFAULT 'original',
   image_url text NOT NULL DEFAULT '',
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.products
+  DROP CONSTRAINT IF EXISTS products_category_check;
+ALTER TABLE public.products
+  ADD CONSTRAINT products_category_check
+  CHECK (category IN ('Perfume', 'Mini Perfume', 'Decant', 'Gorras'));
 
 -- 2. VARIANTES DE PRODUCTO (Botella sellada, Mini, Decant 5ml, Decant 10ml)
 CREATE TABLE IF NOT EXISTS public.product_variants (

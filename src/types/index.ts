@@ -1,4 +1,4 @@
-export type ProductCategory = 'Perfume' | 'Mini Perfume' | 'Decant';
+export type ProductCategory = 'Perfume' | 'Mini Perfume' | 'Decant' | 'Gorras';
 
 export interface ProductVariant {
   id: string;

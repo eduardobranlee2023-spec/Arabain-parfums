@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import { createServiceClient } from '@/lib/supabase/server';
 
+const productCategories = ['Perfume', 'Mini Perfume', 'Decant', 'Gorras'];
+
 export async function GET() {
   if (!isAdminAuthenticated()) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
@@ -52,6 +54,9 @@ export async function POST(req: Request) {
 
   // Crear producto nuevo (opcionalmente con variantes iniciales)
   const { name, brand, description, notes, category, authenticity, image_url, variants } = body;
+  if (category !== undefined && !productCategories.includes(category)) {
+    return NextResponse.json({ error: 'La categoría del producto no es válida.' }, { status: 400 });
+  }
   if (authenticity !== undefined && !['original', 'replica'].includes(authenticity)) {
     return NextResponse.json({ error: 'La autenticidad del producto no es válida.' }, { status: 400 });
   }
@@ -119,7 +124,13 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ variant: data });
   }
 
-  const { id, active, name, brand, category, authenticity } = body;
+  const { id, active, name, brand, category, authenticity, image_url } = body;
+  if (category !== undefined && !productCategories.includes(category)) {
+    return NextResponse.json({ error: 'La categoría del producto no es válida.' }, { status: 400 });
+  }
+  if (image_url !== undefined && typeof image_url !== 'string') {
+    return NextResponse.json({ error: 'Las imágenes del producto no son válidas.' }, { status: 400 });
+  }
   if (authenticity !== undefined && !['original', 'replica'].includes(authenticity)) {
     return NextResponse.json({ error: 'La autenticidad del producto no es válida.' }, { status: 400 });
   }
@@ -130,6 +141,7 @@ export async function PATCH(req: Request) {
       ...(name !== undefined && { name }),
       ...(brand !== undefined && { brand }),
       ...(category !== undefined && { category }),
+      ...(image_url !== undefined && { image_url }),
       ...(authenticity !== undefined && {
         authenticity: authenticity === 'replica' ? 'replica' : 'original',
       }),

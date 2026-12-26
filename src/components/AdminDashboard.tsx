@@ -53,6 +53,7 @@ export function AdminDashboard() {
 
   // Products state
   const [products, setProducts] = useState<Product[]>([]);
+  const [uploadingProductId, setUploadingProductId] = useState<string | null>(null);
   const [newProduct, setNewProduct] = useState<{
     name: string;
     brand: string;
@@ -243,8 +244,7 @@ export function AdminDashboard() {
 
   const [uploadingImage, setUploadingImage] = useState(false);
 
-  const uploadProductImageFile = async (file: File) => {
-    setUploadingImage(true);
+  const uploadImageFile = async (file: File): Promise<string | null> => {
     try {
       const fd = new FormData();
       fd.append('file', file);
@@ -252,17 +252,61 @@ export function AdminDashboard() {
       const data = await res.json();
       if (!res.ok) {
         showToast(data.error || 'Error subiendo imagen');
-        return;
+        return null;
       }
-      setNewProduct((prev) => ({
-        ...prev,
-        image_url: prev.image_url ? `${prev.image_url}|${data.url}` : data.url,
-      }));
-      showToast('Imagen agregada correctamente');
+      if (typeof data.url !== 'string' || !data.url) {
+        showToast('El servidor no devolvió la URL de la imagen');
+        return null;
+      }
+      return data.url;
     } catch {
       showToast('Error al subir imagen');
+      return null;
+    }
+  };
+
+  const uploadProductImageFile = async (file: File) => {
+    setUploadingImage(true);
+    try {
+      const url = await uploadImageFile(file);
+      if (!url) return;
+      setNewProduct((prev) => ({
+        ...prev,
+        image_url: prev.image_url ? `${prev.image_url}|${url}` : url,
+      }));
+      showToast('Imagen agregada correctamente');
     } finally {
       setUploadingImage(false);
+    }
+  };
+
+  const handleReplaceProductImages = async (productId: string, files: File[]) => {
+    if (files.length === 0) return;
+    setUploadingProductId(productId);
+    try {
+      const imageUrls: string[] = [];
+      for (const file of files) {
+        const url = await uploadImageFile(file);
+        if (!url) return;
+        imageUrls.push(url);
+      }
+
+      const res = await fetch('/api/admin/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: productId, image_url: imageUrls.join('|') }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Error al reemplazar las imágenes');
+        return;
+      }
+      showToast('Imágenes reemplazadas correctamente');
+      fetchProducts();
+    } catch {
+      showToast('Error al reemplazar las imágenes');
+    } finally {
+      setUploadingProductId(null);
     }
   };
 
@@ -615,7 +659,7 @@ export function AdminDashboard() {
               className="rounded-2xl border border-white/10 bg-obsidian-900 p-4 space-y-3"
             >
               <h2 className="font-serif text-base font-semibold text-white">
-                Nuevo Perfume / Decant
+                Nuevo producto
               </h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <input
@@ -646,22 +690,29 @@ export function AdminDashboard() {
                   <option value="Perfume">Perfume</option>
                   <option value="Mini Perfume">Mini Perfume</option>
                   <option value="Decant">Decant</option>
+                  <option value="Gorras">Gorras</option>
                 </select>
-                <select
-                  value={newProduct.authenticity}
-                  onChange={(e) =>
-                    setNewProduct({
-                      ...newProduct,
-                      authenticity: e.target.value as 'original' | 'replica',
-                    })
-                  }
-                  className="rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-xs text-white"
-                >
-                  <option value="original">Original</option>
-                  <option value="replica">Réplica</option>
-                </select>
+                {newProduct.category !== 'Gorras' && (
+                  <select
+                    value={newProduct.authenticity}
+                    onChange={(e) =>
+                      setNewProduct({
+                        ...newProduct,
+                        authenticity: e.target.value as 'original' | 'replica',
+                      })
+                    }
+                    className="rounded-xl border border-white/10 bg-obsidian-950 px-3 py-2 text-xs text-white"
+                  >
+                    <option value="original">Original</option>
+                    <option value="replica">Réplica</option>
+                  </select>
+                )}
                 <input
-                  placeholder="Notas olfativas"
+                  placeholder={
+                    newProduct.category === 'Gorras'
+                      ? 'Detalles (ej: visera curva, bordado)'
+                      : 'Notas olfativas'
+                  }
                   value={newProduct.notes}
                   onChange={(e) =>
                     setNewProduct({ ...newProduct, notes: e.target.value })
@@ -721,25 +772,32 @@ export function AdminDashboard() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={addStandardDecants}
-                  className="flex items-center gap-1 rounded-lg border border-gold-500/40 bg-gold-500/10 px-3 py-1.5 text-xs font-medium text-gold-300"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Agregar Decants estándar 5ml ($5.000) y 10ml ($10.000)
-                </button>
+                {newProduct.category !== 'Gorras' && (
+                  <button
+                    type="button"
+                    onClick={addStandardDecants}
+                    className="flex items-center gap-1 rounded-lg border border-gold-500/40 bg-gold-500/10 px-3 py-1.5 text-xs font-medium text-gold-300"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Agregar Decants estándar 5ml ($5.000) y 10ml ($10.000)
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() =>
                     setNewVariants((prev) => [
                       ...prev,
-                      { label: '100ml Sellado', price: 60000, weight_gr: 500, stock: 5 },
+                      {
+                        label: newProduct.category === 'Gorras' ? 'Única' : '100ml Sellado',
+                        price: 60000,
+                        weight_gr: 500,
+                        stock: 5,
+                      },
                     ])
                   }
                   className="rounded-lg border border-white/15 bg-obsidian-800 px-3 py-1.5 text-xs text-zinc-300"
                 >
-                  + Frasco 100ml
+                  {newProduct.category === 'Gorras' ? '+ Agregar variante' : '+ Frasco 100ml'}
                 </button>
               </div>
 
@@ -824,36 +882,48 @@ export function AdminDashboard() {
                         onClick={async () => {
                           const brandEl = document.getElementById(`brand-${p.id}`) as HTMLInputElement;
                           const nameEl = document.getElementById(`name-${p.id}`) as HTMLInputElement;
-                          const res = await fetch('/api/admin/products', {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                              id: p.id,
-                              brand: brandEl?.value ?? p.brand,
-                              name: nameEl?.value ?? p.name,
-                              authenticity: (
-                                document.getElementById(`authenticity-${p.id}`) as HTMLSelectElement
-                              )?.value ?? p.authenticity ?? 'original',
-                            }),
-                          });
-                          if (res.ok) {
+                          try {
+                            const res = await fetch('/api/admin/products', {
+                              method: 'PATCH',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({
+                                id: p.id,
+                                brand: brandEl?.value ?? p.brand,
+                                name: nameEl?.value ?? p.name,
+                                category: (
+                                  document.getElementById(`category-${p.id}`) as HTMLSelectElement
+                                )?.value ?? p.category,
+                                authenticity: (
+                                  document.getElementById(`authenticity-${p.id}`) as HTMLSelectElement
+                                )?.value ?? p.authenticity ?? 'original',
+                              }),
+                            });
+                            const data = await res.json();
+                            if (!res.ok) {
+                              showToast(data.error || 'Error al actualizar producto');
+                              return;
+                            }
                             showToast('Producto actualizado');
                             fetchProducts();
+                          } catch {
+                            showToast('Error de conexión al actualizar producto');
                           }
                         }}
                         className="rounded-lg bg-gold-500/20 px-2.5 py-1 text-[11px] font-semibold text-gold-300 hover:bg-gold-500/30"
                       >
                         Guardar
                       </button>
-                      <select
-                        id={`authenticity-${p.id}`}
-                        defaultValue={p.authenticity || 'original'}
-                        aria-label={`Autenticidad de ${p.name}`}
-                        className="rounded-lg border border-white/10 bg-obsidian-950 px-2.5 py-1 text-xs text-zinc-200"
-                      >
-                        <option value="original">Original</option>
-                        <option value="replica">Réplica</option>
-                      </select>
+                      {p.category !== 'Gorras' && (
+                        <select
+                          id={`authenticity-${p.id}`}
+                          defaultValue={p.authenticity || 'original'}
+                          aria-label={`Autenticidad de ${p.name}`}
+                          className="rounded-lg border border-white/10 bg-obsidian-950 px-2.5 py-1 text-xs text-zinc-200"
+                        >
+                          <option value="original">Original</option>
+                          <option value="replica">Réplica</option>
+                        </select>
+                      )}
                     </div>
                     <button
                       onClick={() => handleDeleteProduct(p.id)}
@@ -861,6 +931,38 @@ export function AdminDashboard() {
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {(p.image_url || '').split('|').filter(Boolean).map((url, index) => (
+                        <img
+                          key={`${p.id}-${index}`}
+                          src={url}
+                          alt={`Imagen ${index + 1} de ${p.name}`}
+                          className="h-12 w-12 rounded-lg border border-white/15 object-cover"
+                        />
+                      ))}
+                    </div>
+                    <label className="cursor-pointer rounded-lg border border-dashed border-gold-500/40 px-3 py-2 text-xs text-gold-300 hover:bg-gold-500/10">
+                      {uploadingProductId === p.id ? 'Subiendo imágenes...' : 'Reemplazar imágenes'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        disabled={uploadingProductId !== null}
+                        aria-label={`Reemplazar imágenes de ${p.name}`}
+                        className="hidden"
+                        onChange={(e) => {
+                          const files = Array.from(e.target.files || []);
+                          e.target.value = '';
+                          handleReplaceProductImages(p.id, files);
+                        }}
+                      />
+                    </label>
+                    <span className="text-[10px] text-zinc-500">
+                      Las imágenes seleccionadas reemplazarán las actuales.
+                    </span>
                   </div>
 
                   <div className="mt-3 space-y-2">
@@ -904,6 +1006,17 @@ export function AdminDashboard() {
                           >
                             Guardar
                           </button>
+                          <select
+                            id={`category-${p.id}`}
+                            defaultValue={p.category}
+                            aria-label={`Categoría de ${p.name}`}
+                            className="rounded-lg border border-white/10 bg-obsidian-950 px-2.5 py-1 text-xs text-zinc-200"
+                          >
+                            <option value="Perfume">Perfume</option>
+                            <option value="Mini Perfume">Mini Perfume</option>
+                            <option value="Decant">Decant</option>
+                            <option value="Gorras">Gorras</option>
+                          </select>
                         </div>
                       </div>
                     ))}

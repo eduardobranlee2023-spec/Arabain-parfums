@@ -10,13 +10,14 @@ import { CartDrawer } from './CartDrawer';
 import { ShaderMetal } from '@/components/ui/shader-metal';
 import { supabaseClient } from '@/lib/supabase/client';
 
-type FilterType = 'ALL' | 'Perfume' | 'Mini Perfume' | 'Decant';
+type FilterType = 'ALL' | 'Perfume' | 'Mini Perfume' | 'Decant' | 'Gorras';
 
 const FILTERS: { key: FilterType; label: string }[] = [
   { key: 'ALL', label: 'Todos' },
   { key: 'Perfume', label: 'Perfumes 100ml' },
   { key: 'Mini Perfume', label: 'Mini Perfumes' },
   { key: 'Decant', label: 'Decants (5ml / 10ml)' },
+  { key: 'Gorras', label: 'Gorras' },
 ];
 
 export function StorefrontClient({
@@ -217,7 +218,7 @@ export function StorefrontClient({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar perfume, marca o nota..."
+              placeholder="Buscar producto, marca o nota..."
               className="w-full rounded-full border border-white/10 bg-obsidian-900 py-2.5 pl-10 pr-4 text-xs text-white placeholder-zinc-500 outline-none focus:border-gold-500/60"
             />
           </div>

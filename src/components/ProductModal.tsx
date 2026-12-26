@@ -147,7 +147,7 @@ export function ProductModal({
               <div className="mt-4 rounded-2xl border border-gold-500/20 bg-gold-500/5 p-3.5">
                 <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-300">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Notas Olfativas
+                  {product.category === 'Gorras' ? 'Detalles' : 'Notas Olfativas'}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-zinc-300">
                   {product.notes}
@@ -159,7 +159,7 @@ export function ProductModal({
             {bottleVariants.length > 0 && (
               <div className="mt-5">
                 <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
-                  Presentación Sellada
+                  {product.category === 'Gorras' ? 'Presentación' : 'Presentación Sellada'}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {bottleVariants.map((v) => {
@@ -184,7 +184,7 @@ export function ProductModal({
             )}
 
             {/* Decants rápidos */}
-            <div className="mt-5">
+            {product.category !== 'Gorras' && <div className="mt-5">
               <p className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                 <Droplets className="h-3.5 w-3.5 text-gold-400" />
                 Probalo en Decant
@@ -225,7 +225,7 @@ export function ProductModal({
                   Decant 10ml · $10.000
                 </button>
               </div>
-            </div>
+            </div>}
           </div>
 
           {/* CTA Principal */}
@@ -259,7 +259,12 @@ export function ProductModal({
 
           <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
             <ShieldCheck className="h-3.5 w-3.5 text-gold-500/70" />
-            {product.authenticity === 'replica' ? 'Réplica' : 'Perfume original'} • Envíos por piloto en GBA
+            {product.category === 'Gorras'
+              ? 'Gorras'
+              : product.authenticity === 'replica'
+                ? 'Réplica'
+                : 'Perfume original'}{' '}
+            • Envíos por piloto en GBA
           </p>
         </div>
       </div>
