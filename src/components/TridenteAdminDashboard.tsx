@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ClipboardEvent, type ChangeEvent } from 'react';
 import { Check, LogOut, Package, Settings, ShoppingBag } from 'lucide-react';
 import { formatARS } from '@/lib/format';
 
@@ -93,6 +93,7 @@ export function TridenteAdminDashboard({
   const [newVariant, setNewVariant] = useState<Record<string, { label: string; price: string; stock: string }>>({});
   const [productSearch, setProductSearch] = useState('');
   const [productCategory, setProductCategory] = useState('Todas');
+  const [uploadingImagesFor, setUploadingImagesFor] = useState<string | null>(null);
   const productCategories = useMemo(
     () => ['Todas', ...Array.from(new Set(products.map((product) => product.category).filter((value): value is string => Boolean(value))))],
     [products],
@@ -158,6 +159,85 @@ export function TridenteAdminDashboard({
       showToast(saveError instanceof Error ? saveError.message : 'No se pudo guardar.');
       return false;
     }
+  };
+
+  const uploadProductImage = async (file: File): Promise<string> => {
+    const formData = new FormData();
+    formData.set('file', file);
+    const response = await fetch('/api/admin/tridente/images', { method: 'POST', body: formData });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'No se pudo subir la imagen.');
+    if (typeof data.url !== 'string' || !data.url) {
+      throw new Error('El servidor no devolvió la URL de la imagen.');
+    }
+    return data.url;
+  };
+
+  const uploadNewProductImages = async (files: File[]) => {
+    if (!files.length) return;
+    setUploadingImagesFor('new-product');
+    const imageUrls = newProduct.image_url.split('|').map((url) => url.trim()).filter(Boolean);
+    try {
+      for (const file of files) {
+        imageUrls.push(await uploadProductImage(file));
+        setNewProduct((current) => ({ ...current, image_url: imageUrls.join('|') }));
+      }
+      showToast('Imágenes agregadas al producto.');
+    } catch (uploadError) {
+      showToast(uploadError instanceof Error ? uploadError.message : 'No se pudieron subir las imágenes.');
+    } finally {
+      setUploadingImagesFor(null);
+    }
+  };
+
+  const uploadExistingProductImages = async (productId: string, currentImageUrl: string | null, files: File[]) => {
+    if (!files.length) return;
+    setUploadingImagesFor(productId);
+    const imageUrls = (currentImageUrl || '').split('|').map((url) => url.trim()).filter(Boolean);
+    try {
+      for (const file of files) {
+        imageUrls.push(await uploadProductImage(file));
+        await requestJson('/api/admin/tridente/products', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: productId, image_url: imageUrls.join('|') }),
+        });
+      }
+      await loadProducts();
+      showToast('Imágenes guardadas.');
+    } catch (uploadError) {
+      showToast(uploadError instanceof Error ? uploadError.message : 'No se pudieron guardar las imágenes.');
+      try {
+        await loadProducts();
+      } catch (loadError) {
+        setError(loadError instanceof Error ? loadError.message : 'No se pudo actualizar el catálogo.');
+      }
+    } finally {
+      setUploadingImagesFor(null);
+    }
+  };
+
+  const handleImagePaste = (
+    event: ClipboardEvent<HTMLLabelElement>,
+    upload: (files: File[]) => Promise<void>,
+  ) => {
+    if (uploadingImagesFor) return;
+    const files = Array.from(event.clipboardData.items)
+      .filter((item) => item.type.startsWith('image/'))
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => file !== null);
+    if (!files.length) return;
+    event.preventDefault();
+    void upload(files);
+  };
+
+  const handleImageSelection = (
+    event: ChangeEvent<HTMLInputElement>,
+    upload: (files: File[]) => Promise<void>,
+  ) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    void upload(files);
   };
 
   const updateNewProductVariant = (index: number, changes: Partial<(typeof newProductVariants)[number]>) => {
@@ -264,6 +344,41 @@ export function TridenteAdminDashboard({
                 <input maxLength={180} placeholder="Marca (opcional)" value={newProduct.brand} onChange={(event) => setNewProduct({ ...newProduct, brand: event.target.value })} className={inputClass} />
                 <input maxLength={120} placeholder="Categoría" value={newProduct.category} onChange={(event) => setNewProduct({ ...newProduct, category: event.target.value })} className={inputClass} />
                 <input maxLength={2000} type="url" placeholder="URL de imagen (opcional)" value={newProduct.image_url} onChange={(event) => setNewProduct({ ...newProduct, image_url: event.target.value })} className={inputClass} />
+                <div className="space-y-2 sm:col-span-2">
+                  <label
+                    tabIndex={0}
+                    onPaste={(event) => handleImagePaste(event, uploadNewProductImages)}
+                    className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-gold-500/40 bg-obsidian-950 px-3 py-3 text-xs text-gold-300 hover:bg-gold-500/10"
+                  >
+                    {uploadingImagesFor === 'new-product' ? 'Subiendo imágenes…' : 'Elegir o pegar imágenes (Ctrl + V)'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      multiple
+                      disabled={uploadingImagesFor === 'new-product'}
+                      className="hidden"
+                      onChange={(event) => handleImageSelection(event, uploadNewProductImages)}
+                    />
+                  </label>
+                  {newProduct.image_url.split('|').filter(Boolean).length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {newProduct.image_url.split('|').filter(Boolean).map((url, index) => (
+                        <button
+                          key={`${url}-${index}`}
+                          type="button"
+                          title="Quitar imagen"
+                          onClick={() => setNewProduct((current) => ({
+                            ...current,
+                            image_url: current.image_url.split('|').filter((_, imageIndex) => imageIndex !== index).join('|'),
+                          }))}
+                          className="h-14 w-14 overflow-hidden rounded-lg border border-white/15"
+                        >
+                          <img src={url} alt="" className="h-full w-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <textarea maxLength={4000} placeholder="Descripción" value={newProduct.description} onChange={(event) => setNewProduct({ ...newProduct, description: event.target.value })} className={inputClass + ' sm:col-span-2'} />
               </div>
               <div className="space-y-2 rounded-xl border border-white/10 bg-obsidian-950 p-3">
@@ -299,7 +414,7 @@ export function TridenteAdminDashboard({
               <article key={product.id} className="space-y-3 rounded-2xl border border-white/10 bg-obsidian-900 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-1 items-start gap-3">
-                    {product.image_url && <img src={product.image_url} alt="" className="h-14 w-14 rounded-lg object-cover" />}
+                    {product.image_url && <img src={product.image_url.split('|')[0]?.trim()} alt="" className="h-14 w-14 rounded-lg object-cover" />}
                     <div className="min-w-0 flex-1 space-y-2">
                       <h3 className="font-semibold text-white">{product.name}</h3>
                       <p className="text-xs text-zinc-400">{[product.brand, product.category].filter(Boolean).join(' · ')}</p>
@@ -308,8 +423,40 @@ export function TridenteAdminDashboard({
                         <input aria-label={`Nombre de ${product.name}`} defaultValue={product.name} id={`tri-name-${product.id}`} className={inputClass} />
                         <input aria-label={`Marca de ${product.name}`} defaultValue={product.brand || ''} id={`tri-brand-${product.id}`} className={inputClass} placeholder="Marca" />
                         <input aria-label={`Categoría de ${product.name}`} defaultValue={product.category || ''} id={`tri-category-${product.id}`} className={inputClass} placeholder="Categoría" />
-                        <input aria-label={`URL de imagen de ${product.name}`} defaultValue={product.image_url || ''} id={`tri-image-${product.id}`} className={inputClass} placeholder="URL de imagen" />
                         <textarea aria-label={`Descripción de ${product.name}`} defaultValue={product.description || ''} id={`tri-description-${product.id}`} className={inputClass + ' sm:col-span-2'} placeholder="Descripción" />
+                        <label
+                          tabIndex={0}
+                          onPaste={(event) => handleImagePaste(event, (files) => uploadExistingProductImages(product.id, product.image_url, files))}
+                          className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-gold-500/40 bg-obsidian-950 px-3 py-2 text-xs text-gold-300 hover:bg-gold-500/10 sm:col-span-2"
+                        >
+                          {uploadingImagesFor === product.id ? 'Subiendo imágenes…' : 'Agregar imágenes o pegar (Ctrl + V)'}
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            multiple
+                            disabled={uploadingImagesFor === product.id}
+                            className="hidden"
+                            onChange={(event) => handleImageSelection(event, (files) => uploadExistingProductImages(product.id, product.image_url, files))}
+                          />
+                        </label>
+                        {product.image_url && (
+                          <div className="flex flex-wrap gap-2 sm:col-span-2">
+                            {product.image_url.split('|').filter(Boolean).map((url, index) => (
+                              <button
+                                key={`${url}-${index}`}
+                                type="button"
+                                title="Quitar imagen"
+                                onClick={() => {
+                                  const remaining = product.image_url?.split('|').filter((_, imageIndex) => imageIndex !== index).join('|') || '';
+                                  void send('/api/admin/tridente/products', 'PATCH', { id: product.id, image_url: remaining });
+                                }}
+                                className="h-14 w-14 overflow-hidden rounded-lg border border-white/15"
+                              >
+                                <img src={url} alt="" className="h-full w-full object-cover" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <button type="button" onClick={() => {
                         const value = (field: string) => (document.getElementById(`tri-${field}-${product.id}`) as HTMLInputElement | HTMLTextAreaElement | null)?.value;
@@ -318,7 +465,6 @@ export function TridenteAdminDashboard({
                           name: value('name'),
                           brand: value('brand'),
                           category: value('category'),
-                          image_url: value('image'),
                           description: value('description'),
                         });
                       }} className={buttonClass}>Guardar datos del producto</button>
