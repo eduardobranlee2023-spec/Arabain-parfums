@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { Order, OrderStatus, Product, StoreSettings } from '@/types';
 import { formatARS } from '@/lib/format';
+import { TridenteAdminDashboard } from '@/components/TridenteAdminDashboard';
 import {
   filterShippingZones,
   getShippingZoneLabel,
@@ -43,6 +44,7 @@ function getDeliveryLabel(shippingType: Order['shipping_type']) {
 
 export function AdminDashboard() {
   const [tab, setTab] = useState<'orders' | 'products' | 'settings'>('orders');
+  const [selectedStore, setSelectedStore] = useState<'arabian' | 'tridente'>('arabian');
   const [toast, setToast] = useState<string | null>(null);
   const [pushEnabled, setPushEnabled] = useState(false);
 
@@ -116,13 +118,15 @@ export function AdminDashboard() {
   }, []);
 
   useEffect(() => {
+    if (selectedStore !== 'arabian') return;
     fetchOrders();
     fetchProducts();
     fetchSettings();
-  }, [fetchOrders, fetchProducts, fetchSettings]);
+  }, [fetchOrders, fetchProducts, fetchSettings, selectedStore]);
 
   // Polling en vivo cada 15s para alertar con Notification nativa aunque PushManager no esté disponible
   useEffect(() => {
+    if (selectedStore !== 'arabian') return;
     let lastMaxOrder = 0;
     const interval = setInterval(async () => {
       const res = await fetch('/api/admin/orders?status=ALL');
@@ -145,7 +149,7 @@ export function AdminDashboard() {
       }
     }, 15000);
     return () => clearInterval(interval);
-  }, [fetchOrders]);
+  }, [fetchOrders, selectedStore]);
 
   const handleEnablePush = async () => {
     try {
@@ -423,6 +427,15 @@ export function AdminDashboard() {
     window.location.reload();
   };
 
+  if (selectedStore === 'tridente') {
+    return (
+      <TridenteAdminDashboard
+        onSelectArabian={() => setSelectedStore('arabian')}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-obsidian-950 pb-16">
       {toast && (
@@ -443,6 +456,17 @@ export function AdminDashboard() {
           </div>
 
           <div className="flex items-center gap-2">
+            <label className="text-xs text-zinc-400">
+              Tienda
+              <select
+                value={selectedStore}
+                onChange={(event) => setSelectedStore(event.target.value as 'arabian' | 'tridente')}
+                className="ml-2 rounded-lg border border-white/10 bg-obsidian-950 px-2.5 py-2 text-xs text-white"
+              >
+                <option value="arabian">Arabian Parfums</option>
+                <option value="tridente">Tridente Shop</option>
+              </select>
+            </label>
             <button
               onClick={handleEnablePush}
               className={`flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${pushEnabled
