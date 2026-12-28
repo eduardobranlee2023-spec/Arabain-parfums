@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import { createServiceClient } from '@/lib/supabase/server';
+import { syncTridenteSharedSettings } from '@/lib/supabase/sync-tridente-settings';
 import type { ShippingZone } from '@/types';
 
 export async function GET() {
@@ -17,6 +18,19 @@ export async function GET() {
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  try {
+    await syncTridenteSharedSettings(data);
+  } catch (syncError) {
+    console.error(
+      'Arabian settings saved but Tridente sync failed:',
+      syncError instanceof Error ? syncError.message : 'unknown error',
+    );
+    return NextResponse.json(
+      { error: 'Configuración guardada en Arabian, pero no se pudo sincronizar con Tridente. Reintentá guardar o abrí Tridente desde el panel admin.' },
+      { status: 503 },
+    );
   }
 
   return NextResponse.json({ settings: data });

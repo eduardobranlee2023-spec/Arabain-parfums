@@ -36,7 +36,6 @@ type Order = {
   created_at: string;
 };
 type PaymentMethod = { id: string; label: string; instructions: string | null; active: boolean };
-type Zone = { id: string; name: string; enabled: boolean };
 type ShippingOption = {
   id: string;
   label: string;
@@ -88,22 +87,12 @@ export function TridenteAdminDashboard({
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [settings, setSettings] = useState<SettingsData | null>(null);
-  const [zones, setZones] = useState<Zone[]>([]);
   const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([]);
   const [newProduct, setNewProduct] = useState({ name: '', brand: '', category: '', description: '', image_url: '' });
   const [newProductVariants, setNewProductVariants] = useState([{ label: 'Única', price: '', stock: '0' }]);
   const [newVariant, setNewVariant] = useState<Record<string, { label: string; price: string; stock: string }>>({});
   const [productSearch, setProductSearch] = useState('');
   const [productCategory, setProductCategory] = useState('Todas');
-  const [newPayment, setNewPayment] = useState({ id: '', label: '', instructions: '' });
-  const [newZone, setNewZone] = useState('');
-  const [newOption, setNewOption] = useState({
-    label: '',
-    method: 'pilot' as DeliveryMethod,
-    zone_id: '',
-    price: '',
-    instructions: '',
-  });
   const productCategories = useMemo(
     () => ['Todas', ...Array.from(new Set(products.map((product) => product.category).filter((value): value is string => Boolean(value))))],
     [products],
@@ -138,7 +127,6 @@ export function TridenteAdminDashboard({
   const loadSettings = useCallback(async () => {
     const data = await requestJson('/api/admin/tridente/settings');
     setSettings(data.settings);
-    setZones(data.zones);
     setShippingOptions(data.shippingOptions);
   }, []);
 
@@ -170,38 +158,6 @@ export function TridenteAdminDashboard({
       showToast(saveError instanceof Error ? saveError.message : 'No se pudo guardar.');
       return false;
     }
-  };
-
-  const addPaymentMethod = async () => {
-    if (!settings || !newPayment.id.trim() || !newPayment.label.trim()) {
-      showToast('Completá el identificador y nombre del medio de pago.');
-      return;
-    }
-    const duplicate = settings.payment_methods.some((method) => method.id === newPayment.id.trim());
-    if (duplicate) {
-      showToast('Ya existe un medio de pago con ese identificador.');
-      return;
-    }
-    const saved = await send('/api/admin/tridente/settings', 'PATCH', {
-      type: 'store',
-      ...settings,
-      payment_methods: [
-        ...settings.payment_methods,
-        { ...newPayment, id: newPayment.id.trim(), label: newPayment.label.trim(), active: false },
-      ],
-    });
-    if (saved) setNewPayment({ id: '', label: '', instructions: '' });
-  };
-
-  const addShippingOption = async () => {
-    const saved = await send('/api/admin/tridente/settings', 'POST', {
-      type: 'option',
-      ...newOption,
-      zone_id: newOption.method === 'pickup' ? null : newOption.zone_id,
-      price: Number(newOption.price),
-      enabled: false,
-    });
-    if (saved) setNewOption({ label: '', method: 'pilot', zone_id: '', price: '', instructions: '' });
   };
 
   const updateNewProductVariant = (index: number, changes: Partial<(typeof newProductVariants)[number]>) => {
@@ -431,133 +387,40 @@ export function TridenteAdminDashboard({
 
         {tab === 'settings' && settings && (
           <section className="space-y-5">
-            <form onSubmit={(event) => {
-              event.preventDefault();
-              void send('/api/admin/tridente/settings', 'PATCH', { type: 'store', ...settings });
-            }} className="space-y-3 rounded-2xl border border-white/10 bg-obsidian-900 p-4">
-              <h2 className="font-semibold text-white">Tienda y medios de pago</h2>
-              <label className="block text-xs text-zinc-400">Nombre de tienda
-                <input required maxLength={180} value={settings.store_name} onChange={(event) => setSettings({ ...settings, store_name: event.target.value })} className={inputClass + ' mt-1'} />
-              </label>
-              <label className="block text-xs text-zinc-400">Contacto visible para clientes
-                <input maxLength={240} value={settings.support_contact || ''} onChange={(event) => setSettings({ ...settings, support_contact: event.target.value })} className={inputClass + ' mt-1'} />
-              </label>
-              <div className="space-y-2">
-                {settings.payment_methods.map((payment, index) => (
-                  <div key={payment.id} className="grid gap-2 rounded-lg bg-obsidian-950 p-3 sm:grid-cols-[130px_1fr_2fr_auto_auto]">
-                    <input aria-label="Identificador de pago" value={payment.id} onChange={(event) => {
-                      const methods = [...settings.payment_methods];
-                      methods[index] = { ...payment, id: event.target.value };
-                      setSettings({ ...settings, payment_methods: methods });
-                    }} className={inputClass} />
-                    <input aria-label="Nombre del medio de pago" value={payment.label} onChange={(event) => {
-                      const methods = [...settings.payment_methods];
-                      methods[index] = { ...payment, label: event.target.value };
-                      setSettings({ ...settings, payment_methods: methods });
-                    }} className={inputClass} />
-                    <input aria-label="Instrucciones públicas de pago" value={payment.instructions || ''} onChange={(event) => {
-                      const methods = [...settings.payment_methods];
-                      methods[index] = { ...payment, instructions: event.target.value };
-                      setSettings({ ...settings, payment_methods: methods });
-                    }} className={inputClass} />
-                    <button type="button" onClick={() => {
-                      const methods = [...settings.payment_methods];
-                      methods[index] = { ...payment, active: !payment.active };
-                      setSettings({ ...settings, payment_methods: methods });
-                    }} className={buttonClass}>{payment.active ? 'Activo' : 'Inactivo'}</button>
-                    <button type="button" onClick={() => setSettings({ ...settings, payment_methods: settings.payment_methods.filter((_, itemIndex) => itemIndex !== index) })} className="text-xs text-red-300">Quitar</button>
-                  </div>
-                ))}
-              </div>
-              <div className="grid gap-2 sm:grid-cols-[130px_1fr_2fr_auto]">
-                <input placeholder="ID (ej. transferencia)" value={newPayment.id} onChange={(event) => setNewPayment({ ...newPayment, id: event.target.value })} className={inputClass} />
-                <input placeholder="Nombre" value={newPayment.label} onChange={(event) => setNewPayment({ ...newPayment, label: event.target.value })} className={inputClass} />
-                <input placeholder="Instrucciones visibles al cliente" value={newPayment.instructions} onChange={(event) => setNewPayment({ ...newPayment, instructions: event.target.value })} className={inputClass} />
-                <button type="button" onClick={() => void addPaymentMethod()} className={buttonClass}>Agregar medio</button>
-              </div>
-              <p className="text-[11px] text-zinc-400">Solo agregá instrucciones comerciales que deban mostrarse al público; no ingreses claves ni credenciales privadas.</p>
-              <button className={buttonClass}>Guardar tienda y pagos</button>
-            </form>
-
             <section className="space-y-3 rounded-2xl border border-white/10 bg-obsidian-900 p-4">
-              <h2 className="font-semibold text-white">Zonas de entrega</h2>
-              <form onSubmit={(event) => {
-                event.preventDefault();
-                void send('/api/admin/tridente/settings', 'POST', { type: 'zone', name: newZone, enabled: false }).then((saved) => {
-                  if (saved) setNewZone('');
-                });
-              }} className="flex gap-2">
-                <input required maxLength={160} placeholder="Nombre de la zona/localidad" value={newZone} onChange={(event) => setNewZone(event.target.value)} className={inputClass} />
-                <button className={buttonClass}>Agregar zona</button>
-              </form>
-              {zones.map((zone) => (
-                <div key={zone.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-obsidian-950 p-3 text-xs text-white">
-                  <input aria-label={`Nombre de zona ${zone.name}`} defaultValue={zone.name} id={`tri-zone-name-${zone.id}`} className={inputClass + ' max-w-sm flex-1'} />
-                  <div className="flex gap-2">
-                    <button type="button" onClick={() => {
-                      const name = document.getElementById(`tri-zone-name-${zone.id}`) as HTMLInputElement | null;
-                      void send('/api/admin/tridente/settings', 'PATCH', { type: 'zone', id: zone.id, name: name?.value });
-                    }} className={buttonClass}>Guardar nombre</button>
-                    <button type="button" onClick={() => void send('/api/admin/tridente/settings', 'PATCH', { type: 'zone', id: zone.id, enabled: !zone.enabled })} className={buttonClass}>{zone.enabled ? 'Habilitada' : 'Deshabilitada'}</button>
-                    <button type="button" onClick={() => {
-                      if (window.confirm(`¿Eliminar la zona ${zone.name}?`)) void send(`/api/admin/tridente/settings?id=${zone.id}&type=zone`, 'DELETE');
-                    }} className="text-red-300">Eliminar</button>
-                  </div>
-                </div>
-              ))}
+              <h2 className="font-semibold text-white">Configuración compartida</h2>
+              <p className="text-xs text-zinc-400">
+                Tridente usa las mismas tarifas de envío por piloto, el mismo retiro en Monte Grande y los mismos datos de transferencia que Arabian Parfums. Los cambios se administran desde la configuración general de Arabian y se sincronizan automáticamente.
+              </p>
+              <p className="text-xs text-zinc-300">
+                Los productos y pedidos de Tridente siguen guardándose en su propia base de datos.
+              </p>
             </section>
 
             <section className="space-y-3 rounded-2xl border border-white/10 bg-obsidian-900 p-4">
-              <h2 className="font-semibold text-white">Métodos y precios de entrega</h2>
-              <form onSubmit={(event) => {
-                event.preventDefault();
-                void addShippingOption();
-              }} className="grid gap-2 sm:grid-cols-2">
-                <input required maxLength={120} placeholder="Etiqueta (ej. Piloto Monte Grande)" value={newOption.label} onChange={(event) => setNewOption({ ...newOption, label: event.target.value })} className={inputClass} />
-                <select value={newOption.method} onChange={(event) => setNewOption({ ...newOption, method: event.target.value as DeliveryMethod, zone_id: event.target.value === 'pickup' ? '' : newOption.zone_id })} className={inputClass}>
-                  {Object.entries(methodNames).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-                {newOption.method !== 'pickup' && (
-                  <select required value={newOption.zone_id} onChange={(event) => setNewOption({ ...newOption, zone_id: event.target.value })} className={inputClass}>
-                    <option value="">Elegir zona</option>
-                    {zones.map((zone) => <option key={zone.id} value={zone.id}>{zone.name}</option>)}
-                  </select>
-                )}
-                <input required min="0" step="1" type="number" placeholder="Precio ARS" value={newOption.price} onChange={(event) => setNewOption({ ...newOption, price: event.target.value })} className={inputClass} />
-                <input maxLength={2000} placeholder="Instrucciones (opcional)" value={newOption.instructions} onChange={(event) => setNewOption({ ...newOption, instructions: event.target.value })} className={inputClass} />
-                <button className={buttonClass}>Agregar opción (inactiva)</button>
-              </form>
-              <div className="space-y-2">
-                {shippingOptions.map((option) => {
-                  const linkedZone = Array.isArray(option.shipping_zones) ? option.shipping_zones[0] : option.shipping_zones;
-                  return (
-                    <div key={option.id} className="space-y-2 rounded-lg bg-obsidian-950 p-3 text-xs">
-                      <p className="text-zinc-400">{methodNames[option.method]}{linkedZone ? ` · ${linkedZone.name}` : ''}</p>
-                      <div className="grid gap-2 sm:grid-cols-[1fr_150px_1fr_auto_auto_auto]">
-                        <input aria-label={`Etiqueta de ${option.label}`} defaultValue={option.label} id={`tri-option-label-${option.id}`} className={inputClass} />
-                        <input aria-label={`Precio de envío de ${option.label}`} type="number" min="0" step="1" defaultValue={option.price} id={`tri-option-price-${option.id}`} className={inputClass} />
-                        <input aria-label={`Instrucciones de ${option.label}`} defaultValue={option.instructions || ''} id={`tri-option-instructions-${option.id}`} className={inputClass} placeholder="Instrucciones" />
-                        <button type="button" onClick={() => {
-                          const label = document.getElementById(`tri-option-label-${option.id}`) as HTMLInputElement | null;
-                          const price = document.getElementById(`tri-option-price-${option.id}`) as HTMLInputElement | null;
-                          const instructions = document.getElementById(`tri-option-instructions-${option.id}`) as HTMLInputElement | null;
-                          void send('/api/admin/tridente/settings', 'PATCH', {
-                            type: 'option',
-                            id: option.id,
-                            label: label?.value,
-                            price: Number(price?.value),
-                            instructions: instructions?.value,
-                          });
-                        }} className={buttonClass}>Guardar</button>
-                        <button type="button" onClick={() => void send('/api/admin/tridente/settings', 'PATCH', { type: 'option', id: option.id, enabled: !option.enabled })} className={buttonClass}>{option.enabled ? 'Activa' : 'Inactiva'}</button>
-                        <button type="button" onClick={() => {
-                          if (window.confirm(`¿Eliminar ${option.label}?`)) void send(`/api/admin/tridente/settings?id=${option.id}&type=option`, 'DELETE');
-                        }} className="text-red-300">Eliminar</button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <h2 className="font-semibold text-white">Medio de pago</h2>
+              {settings.payment_methods.length ? settings.payment_methods.map((payment) => (
+                <div key={payment.id} className="rounded-lg bg-obsidian-950 p-3 text-xs text-white">
+                  <p className="font-medium">{payment.label}</p>
+                  {payment.instructions && <p className="mt-1 whitespace-pre-wrap text-zinc-400">{payment.instructions}</p>}
+                </div>
+              )) : <p className="text-xs text-amber-300">Configurá el alias o CBU/CVU desde Arabian para habilitar el pago en Tridente.</p>}
+            </section>
+
+            <section className="space-y-3 rounded-2xl border border-white/10 bg-obsidian-900 p-4">
+              <h2 className="font-semibold text-white">Entrega compartida</h2>
+              {shippingOptions.filter((option) => option.enabled).map((option) => {
+                const linkedZone = Array.isArray(option.shipping_zones) ? option.shipping_zones[0] : option.shipping_zones;
+                return (
+                  <div key={option.id} className="flex items-center justify-between gap-3 rounded-lg bg-obsidian-950 p-3 text-xs text-white">
+                    <span>{methodNames[option.method]}{linkedZone ? ` · ${linkedZone.name}` : ''}</span>
+                    <span>{formatARS(Number(option.price))}</span>
+                  </div>
+                );
+              })}
+              {!shippingOptions.some((option) => option.enabled) && (
+                <p className="text-xs text-amber-300">No hay tarifas compartidas disponibles. Revisá las zonas desde Arabian.</p>
+              )}
             </section>
           </section>
         )}

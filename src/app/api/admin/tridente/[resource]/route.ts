@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isAdminAuthenticated } from '@/lib/admin-auth';
 import { createTridenteServiceClient } from '@/lib/supabase/tridente';
+import { syncTridenteSharedSettings } from '@/lib/supabase/sync-tridente-settings';
 
 const ORDER_STATUSES = ['PENDING_VERIFICATION', 'PAID', 'SHIPPED', 'CANCELLED'];
 const DELIVERY_METHODS = ['pilot', 'pickup', 'branch', 'home'];
@@ -101,6 +102,15 @@ export async function GET(
   }
 
   if (resource === 'settings') {
+    try {
+      await syncTridenteSharedSettings();
+    } catch (syncError) {
+      const message = syncError instanceof Error
+        ? syncError.message
+        : 'No se pudo sincronizar la configuración compartida con Tridente.';
+      return errorResponse(message, 503);
+    }
+
     const [settings, zones, options] = await Promise.all([
       supabase.from('store_settings').select('*').eq('id', 1).maybeSingle(),
       supabase.from('shipping_zones').select('*').order('name'),
@@ -136,6 +146,9 @@ export async function POST(
   context: { params: { resource: string } },
 ) {
   if (!isAdminAuthenticated()) return errorResponse('No autorizado', 401);
+  if (context.params.resource === 'settings') {
+    return errorResponse('Envíos y pagos se comparten con Arabian Parfums; editá la configuración general allí.', 409);
+  }
 
   const body = await readBody(request);
   if (!body) return errorResponse('El contenido enviado no es válido.');
@@ -279,6 +292,9 @@ export async function PATCH(
   context: { params: { resource: string } },
 ) {
   if (!isAdminAuthenticated()) return errorResponse('No autorizado', 401);
+  if (context.params.resource === 'settings') {
+    return errorResponse('Envíos y pagos se comparten con Arabian Parfums; editá la configuración general allí.', 409);
+  }
 
   const body = await readBody(request);
   if (!body) return errorResponse('El contenido enviado no es válido.');
@@ -497,6 +513,9 @@ export async function DELETE(
   context: { params: { resource: string } },
 ) {
   if (!isAdminAuthenticated()) return errorResponse('No autorizado', 401);
+  if (context.params.resource === 'settings') {
+    return errorResponse('Envíos y pagos se comparten con Arabian Parfums; editá la configuración general allí.', 409);
+  }
 
   const { searchParams } = new URL(request.url);
   const id = searchParams.get('id');
