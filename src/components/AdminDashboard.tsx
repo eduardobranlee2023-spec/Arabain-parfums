@@ -42,6 +42,121 @@ function getDeliveryLabel(shippingType: Order['shipping_type']) {
   return 'Entrega a domicilio (pedido anterior)';
 }
 
+type DashboardOrder = Omit<Order, 'id' | 'order_number' | 'items'> & {
+  id: string;
+  sourceId: string;
+  store: 'arabian' | 'tridente';
+  order_number: number | null;
+  items: { name: string; brand: string | null; variant_label: string; quantity: number; unit_price: number }[];
+};
+
+type TridenteOrderRecord = {
+  id: string;
+  order_number?: number | null;
+  customer_name: string;
+  customer_dni: string | null;
+  customer_phone: string;
+  customer_email: string | null;
+  delivery_address: Record<string, unknown> | null;
+  delivery_method: Order['shipping_type'];
+  shipping_zone_id: string | null;
+  shipping_zone_name: string | null;
+  shipping_cost: number;
+  subtotal: number;
+  total: number;
+  items: { product_name: string; variant_label: string; quantity: number; unit_price: number }[];
+  status: OrderStatus;
+  tracking_code?: string | null;
+  created_at: string;
+};
+
+async function loadCombinedOrders(status: string) {
+  const [arabianFetch, tridenteFetch] = await Promise.allSettled([
+    fetch(`/api/admin/orders?status=${status}`),
+    fetch(`/api/admin/tridente/orders?status=${status}`),
+  ]);
+  if (arabianFetch.status === 'rejected') {
+    throw new Error('No se pudieron cargar los pedidos de Arabian.');
+  }
+  const arabianResponse = arabianFetch.value;
+  const arabianData = await arabianResponse.json() as { orders?: Order[]; error?: string };
+  if (!arabianResponse.ok) {
+    throw new Error(arabianData.error || 'No se pudieron cargar los pedidos de Arabian.');
+  }
+  let tridenteOrders: DashboardOrder[] = [];
+  let integrationError: string | null = null;
+  if (tridenteFetch.status === 'rejected') {
+    integrationError = 'No fue posible conectar con la base de Tridente.';
+  } else {
+    const tridenteResponse = tridenteFetch.value;
+    const tridenteData = await tridenteResponse.json() as { orders?: TridenteOrderRecord[]; error?: string };
+    if (!tridenteResponse.ok) {
+      integrationError = tridenteData.error || 'No se pudieron cargar los pedidos de Tridente.';
+    } else {
+      tridenteOrders = (tridenteData.orders || []).map((order) => {
+        const address = order.delivery_address || {};
+        const addressText = (key: string) => {
+          const value = address[key];
+          return typeof value === 'string' ? value : '';
+        };
+        return {
+          id: `tridente:${order.id}`,
+          sourceId: order.id,
+          store: 'tridente',
+          order_number: order.order_number ?? null,
+          customer_name: order.customer_name,
+          customer_dni: order.customer_dni || '',
+          customer_phone: order.customer_phone,
+          customer_email: order.customer_email || '',
+          address_street: addressText('line1'),
+          address_number: '',
+          address_floor_apt: addressText('line2'),
+          city: addressText('city'),
+          province: addressText('province'),
+          postal_code: addressText('postalCode') || addressText('postal_code'),
+          shipping_type: order.delivery_method,
+          shipping_zone_id: order.shipping_zone_id,
+          shipping_zone_name: order.shipping_zone_name,
+          shipping_cost: order.shipping_cost,
+          subtotal: order.subtotal,
+          total_amount: order.total,
+          items: (order.items || []).map((item) => ({
+            name: item.product_name,
+            brand: null,
+            variant_label: item.variant_label,
+            quantity: item.quantity,
+            unit_price: item.unit_price,
+          })),
+          receipt_url: null,
+          status: order.status,
+          tracking_code: order.tracking_code ?? null,
+          created_at: order.created_at,
+        };
+      });
+    }
+  }
+
+  const arabianOrders: DashboardOrder[] = (arabianData.orders || []).map((order) => ({
+    ...order,
+    id: `arabian:${order.id}`,
+    sourceId: order.id,
+    store: 'arabian',
+    items: (order.items || []).map((item) => ({
+      name: item.name,
+      brand: item.brand,
+      variant_label: item.variant_label,
+      quantity: item.quantity,
+      unit_price: item.unit_price,
+    })),
+  }));
+  return {
+    orders: [...arabianOrders, ...tridenteOrders].sort(
+      (left, right) => Date.parse(right.created_at) - Date.parse(left.created_at),
+    ),
+    integrationError,
+  };
+}
+
 export function AdminDashboard() {
   const [tab, setTab] = useState<'orders' | 'products' | 'settings'>('orders');
   const [selectedStore, setSelectedStore] = useState<'arabian' | 'tridente'>('arabian');
@@ -49,7 +164,8 @@ export function AdminDashboard() {
   const [pushEnabled, setPushEnabled] = useState(false);
 
   // Orders state
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<DashboardOrder[]>([]);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [trackingInputs, setTrackingInputs] = useState<Record<string, string>>({});
 
@@ -91,10 +207,12 @@ export function AdminDashboard() {
   );
 
   const fetchOrders = useCallback(async () => {
-    const res = await fetch(`/api/admin/orders?status=${statusFilter}`);
-    if (res.ok) {
-      const data = await res.json();
-      setOrders(data.orders || []);
+    try {
+      const result = await loadCombinedOrders(statusFilter);
+      setOrders(result.orders);
+      setOrdersError(result.integrationError);
+    } catch (error) {
+      setOrdersError(error instanceof Error ? error.message : 'No se pudieron cargar los pedidos.');
     }
   }, [statusFilter]);
 
@@ -127,25 +245,27 @@ export function AdminDashboard() {
   // Polling en vivo cada 15s para alertar con Notification nativa aunque PushManager no esté disponible
   useEffect(() => {
     if (selectedStore !== 'arabian') return;
-    let lastMaxOrder = 0;
+    let knownOrderIds: Set<string> | null = null;
     const interval = setInterval(async () => {
-      const res = await fetch('/api/admin/orders?status=ALL');
-      if (!res.ok) return;
-      const data = await res.json();
-      const list: Order[] = data.orders || [];
-      if (list.length > 0) {
-        const maxNum = Math.max(...list.map((o) => o.order_number));
-        if (lastMaxOrder > 0 && maxNum > lastMaxOrder) {
-          const newest = list.find((o) => o.order_number === maxNum);
+      try {
+        const result = await loadCombinedOrders('ALL');
+        const list = result.orders;
+        const currentIds = new Set(list.map((order) => order.id));
+        if (knownOrderIds) {
+          const newest = list.find((order) => !knownOrderIds?.has(order.id));
           if (newest && 'Notification' in window && Notification.permission === 'granted') {
-            new Notification(`🛍️ Nuevo pedido #${newest.order_number}`, {
+            const number = newest.order_number ? `#${newest.order_number}` : newest.sourceId.slice(0, 8).toUpperCase();
+            new Notification(`🛍️ Nuevo pedido ${newest.store === 'tridente' ? 'Tridente' : 'Arabian'} ${number}`, {
               body: `${newest.customer_name} - ${formatARS(Number(newest.total_amount))}`,
               icon: '/logo.jpg',
             });
           }
-          fetchOrders();
+          if (newest) void fetchOrders();
         }
-        lastMaxOrder = maxNum;
+        knownOrderIds = currentIds;
+        setOrdersError(result.integrationError);
+      } catch (error) {
+        setOrdersError(error instanceof Error ? error.message : 'No se pudieron revisar los pedidos nuevos.');
       }
     }, 15000);
     return () => clearInterval(interval);
@@ -210,20 +330,23 @@ export function AdminDashboard() {
     }
   };
 
-  const handleUpdateOrderStatus = async (id: string, status: OrderStatus) => {
-    const tracking_code = trackingInputs[id];
-    const res = await fetch('/api/admin/orders', {
+  const handleUpdateOrderStatus = async (order: DashboardOrder, status: OrderStatus) => {
+    const tracking_code = trackingInputs[order.id] ?? order.tracking_code ?? '';
+    const res = await fetch(order.store === 'tridente' ? '/api/admin/tridente/orders' : '/api/admin/orders', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status, tracking_code }),
+      body: JSON.stringify({ id: order.sourceId, status, tracking_code }),
     });
     if (res.ok) {
       showToast(`Pedido actualizado a ${status}`);
       fetchOrders();
+    } else {
+      const data = await res.json();
+      showToast(typeof data.error === 'string' ? data.error : 'No se pudo actualizar el pedido.');
     }
   };
 
-  const copyDeliveryData = async (o: Order) => {
+  const copyDeliveryData = async (o: DashboardOrder) => {
     const text = [
       `Nombre: ${o.customer_name}`,
       `DNI: ${o.customer_dni}`,
@@ -535,6 +658,11 @@ export function AdminDashboard() {
         {/* TAB PEDIDOS */}
         {tab === 'orders' && (
           <div className="space-y-4">
+            {ordersError && (
+              <p role="alert" className="rounded-xl border border-amber-500/30 bg-amber-950/30 p-3 text-xs text-amber-200">
+                Aviso al cargar los pedidos: {ordersError}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               {['ALL', 'PENDING_VERIFICATION', 'PAID', 'SHIPPED', 'CANCELLED'].map(
                 (st) => (
@@ -566,7 +694,9 @@ export function AdminDashboard() {
                     <div className="flex flex-wrap items-start justify-between gap-2 border-b border-white/10 pb-3">
                       <div>
                         <span className="text-xs font-bold text-gold-400">
-                          Pedido #{order.order_number}
+                          {order.store === 'tridente'
+                            ? `Tridente · Pedido #${order.order_number ?? order.sourceId.slice(0, 8).toUpperCase()}`
+                            : `Arabian Parfums · Pedido #${order.order_number}`}
                         </span>
                         <h3 className="text-base font-semibold text-white">
                           {order.customer_name} • {formatARS(Number(order.total_amount))}
@@ -585,7 +715,7 @@ export function AdminDashboard() {
                     <ul className="mt-3 space-y-1 text-xs text-zinc-300">
                       {order.items?.map((item, idx) => (
                         <li key={idx}>
-                          • <strong>{item.quantity}x</strong> {item.brand} {item.name} —{' '}
+                          • <strong>{item.quantity}x</strong> {item.brand ? `${item.brand} ` : ''}{item.name} —{' '}
                           <span className="text-gold-300">{item.variant_label}</span> (
                           {formatARS(item.unit_price)})
                         </li>
@@ -649,19 +779,19 @@ export function AdminDashboard() {
                           className="rounded-lg border border-white/10 bg-obsidian-950 px-2.5 py-1.5 text-xs text-white"
                         />
                         <button
-                          onClick={() => handleUpdateOrderStatus(order.id, 'PAID')}
+                          onClick={() => handleUpdateOrderStatus(order, 'PAID')}
                           className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white"
                         >
                           Aprobar Pago
                         </button>
                         <button
-                          onClick={() => handleUpdateOrderStatus(order.id, 'SHIPPED')}
+                          onClick={() => handleUpdateOrderStatus(order, 'SHIPPED')}
                           className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white"
                         >
                           Marcar Enviado
                         </button>
                         <button
-                          onClick={() => handleUpdateOrderStatus(order.id, 'CANCELLED')}
+                          onClick={() => handleUpdateOrderStatus(order, 'CANCELLED')}
                           className="rounded-lg bg-red-600/80 px-3 py-1.5 text-xs font-semibold text-white"
                         >
                           Cancelar

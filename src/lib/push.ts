@@ -29,7 +29,12 @@ export async function sendPushToAllSubscribers(payload: PushNotificationPayload)
     .from('push_subscriptions')
     .select('id, endpoint, p256dh, auth');
 
-  if (error || !subscriptions || subscriptions.length === 0) {
+  if (error) {
+    console.error('Could not load push subscriptions:', error.code || 'unknown error');
+    return;
+  }
+  if (!subscriptions || subscriptions.length === 0) {
+    console.info('No push subscriptions are registered for order notifications.');
     return;
   }
 
@@ -50,9 +55,13 @@ export async function sendPushToAllSubscribers(payload: PushNotificationPayload)
         );
       } catch (err: unknown) {
         const statusCode = (err as { statusCode?: number })?.statusCode;
-        // Limpiar suscripciones expiradas o inválidas
         if (statusCode === 404 || statusCode === 410) {
-          await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+          const { error: deleteError } = await supabase.from('push_subscriptions').delete().eq('id', sub.id);
+          if (deleteError) {
+            console.error('Could not remove expired push subscription:', deleteError.code || 'unknown error');
+          }
+        } else {
+          console.error(`Push delivery failed (HTTP ${statusCode || 'unknown'}).`);
         }
       }
     })

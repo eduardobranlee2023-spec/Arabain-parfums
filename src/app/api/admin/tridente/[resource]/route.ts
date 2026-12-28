@@ -308,9 +308,14 @@ export async function PATCH(
       || !ORDER_STATUSES.includes(body.status)) {
       return errorResponse('El pedido o el estado no son válidos.');
     }
+    if (!validOptionalText(body.tracking_code, 100)) {
+      return errorResponse('El código de seguimiento no es válido.');
+    }
+    const update: JsonRecord = { status: body.status };
+    if (body.tracking_code !== undefined) update.tracking_code = body.tracking_code;
     const { data, error } = await supabase
       .from('orders')
-      .update({ status: body.status })
+      .update(update)
       .eq('id', id)
       .select()
       .single();

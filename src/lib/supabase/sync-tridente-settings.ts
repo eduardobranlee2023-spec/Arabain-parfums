@@ -45,6 +45,10 @@ export async function syncTridenteSharedSettings(sourceSettings?: SharedSettings
   const shippingZones = mergeShippingZones(settings.shipping_zones);
   const tridenteZones = shippingZones.map((zone: ShippingZone) => ({
     name: getShippingZoneLabel(zone),
+    locality: zone.name,
+    municipality: zone.municipality,
+    latitude: zone.latitude,
+    longitude: zone.longitude,
     enabled: true,
   }));
   const zoneNames = new Set<string>();
@@ -55,12 +59,20 @@ export async function syncTridenteSharedSettings(sourceSettings?: SharedSettings
     zoneNames.add(zone.name);
   }
 
-  const upsertedZones = tridenteZones.length
+  let upsertedZones = tridenteZones.length
     ? await tridente
         .from('shipping_zones')
         .upsert(tridenteZones, { onConflict: 'name' })
         .select('id,name')
     : { data: [], error: null };
+  if (upsertedZones.error?.code === 'PGRST204') {
+    upsertedZones = tridenteZones.length
+      ? await tridente
+          .from('shipping_zones')
+          .upsert(tridenteZones.map(({ name, enabled }) => ({ name, enabled })), { onConflict: 'name' })
+          .select('id,name')
+      : { data: [], error: null };
+  }
   throwOnDatabaseError('Writing Tridente shipping zones', upsertedZones.error);
   const zoneIds = new Map((upsertedZones.data || []).map((zone) => [zone.name, zone.id]));
 
@@ -160,6 +172,9 @@ export async function syncTridenteSharedSettings(sourceSettings?: SharedSettings
         id: 'bank_transfer',
         label: 'Transferencia bancaria',
         instructions,
+        alias_mp: alias || null,
+        cbu_cvu: cbu || null,
+        account_holder: accountHolder || null,
         active: true,
       }]
     : [];
