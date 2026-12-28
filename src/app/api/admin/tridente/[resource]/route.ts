@@ -39,7 +39,19 @@ async function readBody(request: Request): Promise<JsonRecord | null> {
   }
 }
 
-function databaseError(message: string, error: { code?: string }) {
+function databaseError(message: string, error: { code?: string; message?: string }) {
+  if (error.message?.toLowerCase().includes('legacy api keys are disabled')) {
+    return errorResponse(
+      'Supabase rechazó la clave antigua. Configurá TRIDENTE_SUPABASE_SECRET_KEY con una clave sb_secret_ del proyecto Tridente.',
+      503,
+    );
+  }
+  if (error.code === 'PGRST205' || error.code === '42P01') {
+    return errorResponse(
+      'No se encontró el esquema de Tridente. Aplicá la migración de la tienda al proyecto Supabase conectado.',
+      503,
+    );
+  }
   console.error(`${message} (Supabase ${error.code || 'unknown error'})`);
   return errorResponse(message, 500);
 }
@@ -55,12 +67,24 @@ export async function GET(
 
   const resource = context.params.resource;
   if (resource === 'products') {
-    const { data, error } = await supabase
-      .from('products')
-      .select('*, product_variants(*)')
-      .order('created_at', { ascending: false });
-    if (error) return databaseError('No se pudieron cargar los productos de Tridente.', error);
-    return NextResponse.json({ products: data || [] });
+    const [products, variants] = await Promise.all([
+      supabase.from('products').select('*').order('created_at', { ascending: false }),
+      supabase.from('product_variants').select('*').order('created_at', { ascending: true }),
+    ]);
+    const failed = products.error || variants.error;
+    if (failed) return databaseError('No se pudieron cargar los productos de Tridente.', failed);
+    const variantsByProduct = new Map<string, typeof variants.data>();
+    for (const variant of variants.data || []) {
+      const current = variantsByProduct.get(variant.product_id) || [];
+      current.push(variant);
+      variantsByProduct.set(variant.product_id, current);
+    }
+    return NextResponse.json({
+      products: (products.data || []).map((product) => ({
+        ...product,
+        product_variants: variantsByProduct.get(product.id) || [],
+      })),
+    });
   }
 
   if (resource === 'orders') {
@@ -143,11 +167,34 @@ export async function POST(
     }
 
     const name = text(body.name, 180);
+    const variants = Array.isArray(body.variants) ? body.variants : null;
     if (!name || !validOptionalText(body.brand, 180)
       || !validOptionalText(body.description, 4000)
       || !validOptionalText(body.category, 120)
-      || !validOptionalText(body.image_url, 2000)) {
-      return errorResponse('Revisá el nombre y los datos del producto.');
+      || !validOptionalText(body.image_url, 2000)
+      || !variants || variants.length === 0 || variants.length > 30) {
+      return errorResponse('Completá los datos del producto y al menos una variante con precio y stock.');
+    }
+    const variantPayload: { label: string; price: number; stock: number; active: boolean }[] = [];
+    const variantLabels = new Set<string>();
+    for (const variant of variants) {
+      if (!isRecord(variant)) return errorResponse('Hay una variante con datos no válidos.');
+      const label = text(variant.label, 120);
+      const price = variant.price;
+      const stock = variant.stock;
+      const normalizedLabel = label?.toLocaleLowerCase('es-AR');
+      if (!label || !normalizedLabel || variantLabels.has(normalizedLabel)
+        || !validPrice(price)
+        || typeof stock !== 'number' || !Number.isSafeInteger(stock) || stock < 0) {
+        return errorResponse('Revisá las presentaciones, precios enteros y cantidades de stock.');
+      }
+      variantLabels.add(normalizedLabel);
+      variantPayload.push({
+        label,
+        price,
+        stock,
+        active: variant.active === true,
+      });
     }
     const { data, error } = await supabase
       .from('products')
@@ -162,7 +209,24 @@ export async function POST(
       .select()
       .single();
     if (error) return databaseError('No se pudo crear el producto.', error);
-    return NextResponse.json({ product: data }, { status: 201 });
+    const { data: createdVariants, error: variantError } = await supabase
+      .from('product_variants')
+      .insert(variantPayload.map((variant) => ({ ...variant, product_id: data.id })))
+      .select();
+    if (variantError) {
+      const { error: rollbackError } = await supabase.from('products').delete().eq('id', data.id);
+      if (rollbackError) {
+        console.error(`Product rollback failed (Supabase ${rollbackError.code || 'unknown error'})`);
+        return errorResponse(
+          'El producto se creó, pero no se pudieron guardar sus variantes ni revertir el alta. Revisá el catálogo antes de reintentar.',
+          500,
+        );
+      }
+      return databaseError('No se guardaron las variantes; el producto se revirtió.', variantError);
+    }
+    return NextResponse.json({
+      product: { ...data, product_variants: createdVariants || [] },
+    }, { status: 201 });
   }
 
   if (context.params.resource === 'settings') {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, LogOut, Package, Settings, ShoppingBag } from 'lucide-react';
 import { formatARS } from '@/lib/format';
 
@@ -23,7 +23,7 @@ type Order = {
   customer_dni: string | null;
   customer_phone: string;
   customer_email: string | null;
-  delivery_address: Record<string, string>;
+  delivery_address: Record<string, string | undefined>;
   delivery_method: DeliveryMethod;
   shipping_zone_name: string | null;
   shipping_option_label: string;
@@ -91,7 +91,10 @@ export function TridenteAdminDashboard({
   const [zones, setZones] = useState<Zone[]>([]);
   const [shippingOptions, setShippingOptions] = useState<ShippingOption[]>([]);
   const [newProduct, setNewProduct] = useState({ name: '', brand: '', category: '', description: '', image_url: '' });
+  const [newProductVariants, setNewProductVariants] = useState([{ label: 'Única', price: '', stock: '0' }]);
   const [newVariant, setNewVariant] = useState<Record<string, { label: string; price: string; stock: string }>>({});
+  const [productSearch, setProductSearch] = useState('');
+  const [productCategory, setProductCategory] = useState('Todas');
   const [newPayment, setNewPayment] = useState({ id: '', label: '', instructions: '' });
   const [newZone, setNewZone] = useState('');
   const [newOption, setNewOption] = useState({
@@ -101,6 +104,21 @@ export function TridenteAdminDashboard({
     price: '',
     instructions: '',
   });
+  const productCategories = useMemo(
+    () => ['Todas', ...Array.from(new Set(products.map((product) => product.category).filter((value): value is string => Boolean(value))))],
+    [products],
+  );
+  const visibleProducts = useMemo(() => {
+    const query = productSearch.trim().toLocaleLowerCase('es-AR');
+    return products.filter((product) => {
+      const matchesCategory = productCategory === 'Todas' || product.category === productCategory;
+      const searchable = [product.name, product.brand, product.category, product.description]
+        .filter(Boolean)
+        .join(' ')
+        .toLocaleLowerCase('es-AR');
+      return matchesCategory && (!query || searchable.includes(query));
+    });
+  }, [products, productCategory, productSearch]);
 
   const showToast = (message: string) => {
     setToast(message);
@@ -186,6 +204,12 @@ export function TridenteAdminDashboard({
     if (saved) setNewOption({ label: '', method: 'pilot', zone_id: '', price: '', instructions: '' });
   };
 
+  const updateNewProductVariant = (index: number, changes: Partial<(typeof newProductVariants)[number]>) => {
+    setNewProductVariants((current) => current.map((variant, itemIndex) =>
+      itemIndex === index ? { ...variant, ...changes } : variant,
+    ));
+  };
+
   return (
     <div className="min-h-screen bg-obsidian-950 pb-16">
       {toast && (
@@ -249,7 +273,7 @@ export function TridenteAdminDashboard({
                   </ul>
                   <div className="rounded-xl bg-obsidian-950 p-3 text-xs text-zinc-400">
                     <p>{methodNames[order.delivery_method]} · {order.shipping_option_label}{order.shipping_zone_name ? ` · ${order.shipping_zone_name}` : ''} · Envío {formatARS(Number(order.shipping_cost))}</p>
-                    <p>{[address.line1, address.line2, address.city, address.province, address.postal_code].filter(Boolean).join(', ') || 'Sin dirección de entrega'}</p>
+                    <p>{[address.line1, address.line2, address.city, address.province, address.postalCode || address.postal_code].filter(Boolean).join(', ') || 'Sin dirección de entrega'}</p>
                     <p>Pago: {order.payment_method} · Subtotal: {formatARS(Number(order.subtotal))}</p>
                   </div>
                 </article>
@@ -262,8 +286,20 @@ export function TridenteAdminDashboard({
           <section className="space-y-5">
             <form onSubmit={(event) => {
               event.preventDefault();
-              void send('/api/admin/tridente/products', 'POST', { ...newProduct, active: false }).then((saved) => {
-                if (saved) setNewProduct({ name: '', brand: '', category: '', description: '', image_url: '' });
+              void send('/api/admin/tridente/products', 'POST', {
+                ...newProduct,
+                active: false,
+                variants: newProductVariants.map((variant) => ({
+                  ...variant,
+                  price: Number(variant.price),
+                  stock: Number(variant.stock),
+                  active: false,
+                })),
+              }).then((saved) => {
+                if (saved) {
+                  setNewProduct({ name: '', brand: '', category: '', description: '', image_url: '' });
+                  setNewProductVariants([{ label: 'Única', price: '', stock: '0' }]);
+                }
               });
             }} className="space-y-3 rounded-2xl border border-white/10 bg-obsidian-900 p-4">
               <h2 className="font-semibold text-white">Crear producto de Tridente</h2>
@@ -274,11 +310,36 @@ export function TridenteAdminDashboard({
                 <input maxLength={2000} type="url" placeholder="URL de imagen (opcional)" value={newProduct.image_url} onChange={(event) => setNewProduct({ ...newProduct, image_url: event.target.value })} className={inputClass} />
                 <textarea maxLength={4000} placeholder="Descripción" value={newProduct.description} onChange={(event) => setNewProduct({ ...newProduct, description: event.target.value })} className={inputClass + ' sm:col-span-2'} />
               </div>
-              <p className="text-[11px] text-zinc-400">Los productos nuevos se crean inactivos. Agregá variantes y activalos cuando estén listos para vender.</p>
+              <div className="space-y-2 rounded-xl border border-white/10 bg-obsidian-950 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-semibold text-white">Variantes, precios y stock</h3>
+                    <p className="text-[11px] text-zinc-400">Ingresá el precio de venta en pesos argentinos y el stock disponible.</p>
+                  </div>
+                  <button type="button" onClick={() => setNewProductVariants((current) => [...current, { label: '', price: '', stock: '0' }])} className={buttonClass}>Agregar variante</button>
+                </div>
+                {newProductVariants.map((variant, index) => (
+                  <div key={index} className="grid gap-2 sm:grid-cols-[1fr_150px_120px_auto]">
+                    <input required maxLength={120} aria-label={`Presentación ${index + 1}`} placeholder="Presentación o variante (ej. Única, talle M)" value={variant.label} onChange={(event) => updateNewProductVariant(index, { label: event.target.value })} className={inputClass} />
+                    <input required min="0" step="1" type="number" aria-label={`Precio de la variante ${index + 1}`} placeholder="Precio ARS" value={variant.price} onChange={(event) => updateNewProductVariant(index, { price: event.target.value })} className={inputClass} />
+                    <input required min="0" step="1" type="number" aria-label={`Stock de la variante ${index + 1}`} placeholder="Stock" value={variant.stock} onChange={(event) => updateNewProductVariant(index, { stock: event.target.value })} className={inputClass} />
+                    <button type="button" disabled={newProductVariants.length === 1} onClick={() => setNewProductVariants((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="rounded-lg border border-red-500/30 px-3 py-2 text-xs text-red-300 disabled:cursor-not-allowed disabled:opacity-40">Quitar</button>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-zinc-400">El producto y sus variantes se crean inactivos. Activá las variantes y el producto al confirmar que precio y stock son correctos.</p>
               <button className={buttonClass}>Crear producto</button>
             </form>
 
-            {products.map((product) => (
+            <div className="grid gap-2 rounded-xl border border-white/10 bg-obsidian-900 p-3 sm:grid-cols-[1fr_220px]">
+              <input type="search" value={productSearch} onChange={(event) => setProductSearch(event.target.value)} placeholder="Buscar por nombre, marca o descripción" aria-label="Buscar productos de Tridente" className={inputClass} />
+              <select value={productCategory} onChange={(event) => setProductCategory(event.target.value)} aria-label="Filtrar por categoría" className={inputClass}>
+                {productCategories.map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </div>
+
+            {visibleProducts.length === 0 && <p className="rounded-xl border border-white/10 bg-obsidian-900 p-6 text-center text-sm text-zinc-400">{products.length === 0 ? 'Todavía no hay productos cargados.' : 'No hay productos que coincidan con la búsqueda.'}</p>}
+            {visibleProducts.map((product) => (
               <article key={product.id} className="space-y-3 rounded-2xl border border-white/10 bg-obsidian-900 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 flex-1 items-start gap-3">
@@ -308,7 +369,13 @@ export function TridenteAdminDashboard({
                     </div>
                   </div>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => void send('/api/admin/tridente/products', 'PATCH', { id: product.id, active: !product.active })} className={buttonClass}>{product.active ? 'Desactivar' : 'Activar'}</button>
+                    <button type="button" onClick={() => {
+                      if (!product.active && !product.product_variants.some((variant) => variant.active)) {
+                        showToast('Activá al menos una variante con precio y stock antes de publicar el producto.');
+                        return;
+                      }
+                      void send('/api/admin/tridente/products', 'PATCH', { id: product.id, active: !product.active });
+                    }} className={buttonClass}>{product.active ? 'Desactivar' : 'Publicar producto'}</button>
                     <button type="button" onClick={() => {
                       if (window.confirm(`¿Eliminar ${product.name} y sus variantes?`)) {
                         void send(`/api/admin/tridente/products?id=${product.id}`, 'DELETE');
@@ -425,8 +492,12 @@ export function TridenteAdminDashboard({
               </form>
               {zones.map((zone) => (
                 <div key={zone.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-obsidian-950 p-3 text-xs text-white">
-                  <span>{zone.name}</span>
+                  <input aria-label={`Nombre de zona ${zone.name}`} defaultValue={zone.name} id={`tri-zone-name-${zone.id}`} className={inputClass + ' max-w-sm flex-1'} />
                   <div className="flex gap-2">
+                    <button type="button" onClick={() => {
+                      const name = document.getElementById(`tri-zone-name-${zone.id}`) as HTMLInputElement | null;
+                      void send('/api/admin/tridente/settings', 'PATCH', { type: 'zone', id: zone.id, name: name?.value });
+                    }} className={buttonClass}>Guardar nombre</button>
                     <button type="button" onClick={() => void send('/api/admin/tridente/settings', 'PATCH', { type: 'zone', id: zone.id, enabled: !zone.enabled })} className={buttonClass}>{zone.enabled ? 'Habilitada' : 'Deshabilitada'}</button>
                     <button type="button" onClick={() => {
                       if (window.confirm(`¿Eliminar la zona ${zone.name}?`)) void send(`/api/admin/tridente/settings?id=${zone.id}&type=zone`, 'DELETE');
@@ -460,9 +531,24 @@ export function TridenteAdminDashboard({
                 {shippingOptions.map((option) => {
                   const linkedZone = Array.isArray(option.shipping_zones) ? option.shipping_zones[0] : option.shipping_zones;
                   return (
-                    <div key={option.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-obsidian-950 p-3 text-xs">
-                      <div className="text-white">{option.label} · {methodNames[option.method]}{linkedZone ? ` · ${linkedZone.name}` : ''} · {formatARS(Number(option.price))}</div>
-                      <div className="flex gap-2">
+                    <div key={option.id} className="space-y-2 rounded-lg bg-obsidian-950 p-3 text-xs">
+                      <p className="text-zinc-400">{methodNames[option.method]}{linkedZone ? ` · ${linkedZone.name}` : ''}</p>
+                      <div className="grid gap-2 sm:grid-cols-[1fr_150px_1fr_auto_auto_auto]">
+                        <input aria-label={`Etiqueta de ${option.label}`} defaultValue={option.label} id={`tri-option-label-${option.id}`} className={inputClass} />
+                        <input aria-label={`Precio de envío de ${option.label}`} type="number" min="0" step="1" defaultValue={option.price} id={`tri-option-price-${option.id}`} className={inputClass} />
+                        <input aria-label={`Instrucciones de ${option.label}`} defaultValue={option.instructions || ''} id={`tri-option-instructions-${option.id}`} className={inputClass} placeholder="Instrucciones" />
+                        <button type="button" onClick={() => {
+                          const label = document.getElementById(`tri-option-label-${option.id}`) as HTMLInputElement | null;
+                          const price = document.getElementById(`tri-option-price-${option.id}`) as HTMLInputElement | null;
+                          const instructions = document.getElementById(`tri-option-instructions-${option.id}`) as HTMLInputElement | null;
+                          void send('/api/admin/tridente/settings', 'PATCH', {
+                            type: 'option',
+                            id: option.id,
+                            label: label?.value,
+                            price: Number(price?.value),
+                            instructions: instructions?.value,
+                          });
+                        }} className={buttonClass}>Guardar</button>
                         <button type="button" onClick={() => void send('/api/admin/tridente/settings', 'PATCH', { type: 'option', id: option.id, enabled: !option.enabled })} className={buttonClass}>{option.enabled ? 'Activa' : 'Inactiva'}</button>
                         <button type="button" onClick={() => {
                           if (window.confirm(`¿Eliminar ${option.label}?`)) void send(`/api/admin/tridente/settings?id=${option.id}&type=option`, 'DELETE');
