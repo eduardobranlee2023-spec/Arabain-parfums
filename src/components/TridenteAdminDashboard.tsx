@@ -244,12 +244,12 @@ export function TridenteAdminDashboard({
               event.preventDefault();
               void send('/api/admin/tridente/products', 'POST', {
                 ...newProduct,
-                active: false,
+                active: true,
                 variants: newProductVariants.map((variant) => ({
                   ...variant,
                   price: Number(variant.price),
                   stock: Number(variant.stock),
-                  active: false,
+                  active: true,
                 })),
               }).then((saved) => {
                 if (saved) {
@@ -283,7 +283,7 @@ export function TridenteAdminDashboard({
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-zinc-400">El producto y sus variantes se crean inactivos. Activá las variantes y el producto al confirmar que precio y stock son correctos.</p>
+              <p className="text-[11px] text-zinc-400">Al crear el producto, queda publicado con sus variantes activas, igual que en Arabian. Revisá precio y stock antes de guardarlo.</p>
               <button className={buttonClass}>Crear producto</button>
             </form>
 
@@ -326,12 +326,15 @@ export function TridenteAdminDashboard({
                   </div>
                   <div className="flex gap-2">
                     <button type="button" onClick={() => {
-                      if (!product.active && !product.product_variants.some((variant) => variant.active)) {
-                        showToast('Activá al menos una variante con precio y stock antes de publicar el producto.');
-                        return;
-                      }
-                      void send('/api/admin/tridente/products', 'PATCH', { id: product.id, active: !product.active });
-                    }} className={buttonClass}>{product.active ? 'Desactivar' : 'Publicar producto'}</button>
+                      const shouldActivate = !product.active || product.product_variants.some((variant) => !variant.active);
+                      void send('/api/admin/tridente/products', 'PATCH', { id: product.id, active: shouldActivate });
+                    }} className={buttonClass}>
+                      {!product.active
+                        ? 'Publicar producto'
+                        : product.product_variants.some((variant) => !variant.active)
+                          ? 'Activar variantes'
+                          : 'Desactivar producto'}
+                    </button>
                     <button type="button" onClick={() => {
                       if (window.confirm(`¿Eliminar ${product.name} y sus variantes?`)) {
                         void send(`/api/admin/tridente/products?id=${product.id}`, 'DELETE');
@@ -351,7 +354,7 @@ export function TridenteAdminDashboard({
                         const stock = document.getElementById(`tri-stock-${variant.id}`) as HTMLInputElement | null;
                         void send('/api/admin/tridente/products', 'PATCH', { type: 'variant', id: variant.id, label: label?.value, price: Number(price?.value), stock: Number(stock?.value) });
                       }} className={buttonClass}>Guardar</button>
-                      <button type="button" onClick={() => void send('/api/admin/tridente/products', 'PATCH', { type: 'variant', id: variant.id, active: !variant.active })} className={buttonClass}>{variant.active ? 'Pausar' : 'Activar'}</button>
+                      <span className="px-2 text-[11px] text-zinc-400">{variant.active ? 'Activa' : 'Se activa al publicar el producto'}</span>
                       <button type="button" onClick={() => {
                         if (window.confirm(`¿Eliminar la variante ${variant.label}?`)) {
                           void send(`/api/admin/tridente/products?id=${variant.id}&type=variant`, 'DELETE');
@@ -370,7 +373,7 @@ export function TridenteAdminDashboard({
                     ...variant,
                     price: Number(variant.price),
                     stock: Number(variant.stock),
-                    active: false,
+                    active: true,
                   }).then((saved) => {
                     if (saved) setNewVariant((current) => ({ ...current, [product.id]: { label: '', price: '', stock: '' } }));
                   });

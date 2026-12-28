@@ -171,7 +171,7 @@ export async function POST(
           label,
           price: body.price,
           stock: body.stock,
-          active: body.active === true,
+          active: true,
         })
         .select()
         .single();
@@ -206,7 +206,7 @@ export async function POST(
         label,
         price,
         stock,
-        active: variant.active === true,
+        active: true,
       });
     }
     const { data, error } = await supabase
@@ -217,7 +217,7 @@ export async function POST(
         description: body.description || null,
         category: body.category || null,
         image_url: body.image_url || null,
-        active: body.active === true,
+        active: true,
       })
       .select()
       .single();
@@ -372,6 +372,15 @@ export async function PATCH(
       changes.active = body.active;
     }
     if (Object.keys(changes).length === 0) return errorResponse('No hay cambios para guardar.');
+    if (body.active === true) {
+      const { error: variantsError } = await supabase
+        .from('product_variants')
+        .update({ active: true })
+        .eq('product_id', id);
+      if (variantsError) {
+        return databaseError('No se pudieron activar las variantes del producto.', variantsError);
+      }
+    }
     const { data, error } = await supabase
       .from('products')
       .update(changes)
